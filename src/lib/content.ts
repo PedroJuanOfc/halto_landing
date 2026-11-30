@@ -9,6 +9,12 @@ export type Utterance = {
   exercise: string;
   load: number;
   reps: number;
+  /** The app's suggestion for today ("HOJE"), shown before the set is said. */
+  target: { load: number; reps: number };
+  /** The app's "last time" line under the target. */
+  lastTime: string;
+  /** Shown as the app's record toast when this set beats the best. */
+  record?: string;
 };
 
 const pt = {
@@ -25,11 +31,14 @@ const pt = {
     title: ["Segura,", "fala,", "pronto."],
     lede: "Registre cada série do treino falando. Você segura o botão, diz o exercício, a carga e as repetições, e o Halto anota.",
     note: "iPhone primeiro, Android depois. Quem entra na lista ganha 1 mês grátis.",
-    hold: "Segure para falar",
+    hold: "Segure para registrar",
     listening: "Ouvindo…",
     workout: "Treino A",
-    edit: "Editar",
-    setsTitle: "Séries de hoje",
+    edit: "Terminar",
+    today: "Hoje",
+    rest: "descanso",
+    undo: "Desfazer",
+    scheme: "4 séries · 8–12 reps",
     perSide: "de cada lado",
     bar: "barra de 20 kg",
     utterances: [
@@ -38,18 +47,25 @@ const pt = {
         exercise: "Supino reto com barra",
         load: 60,
         reps: 10,
+        target: { load: 57.5, reps: 10 },
+        lastTime: "Última vez: 57,5 kg × 10 · 57,5 kg × 9 · 55 kg × 10",
+        record: "Recorde em Supino reto com barra: 60 kg",
       },
       {
         words: [{ text: "agachamento," }, { text: "oitenta e cinco,", num: "load" }, { text: "oito", num: "reps" }],
         exercise: "Agachamento livre",
         load: 85,
         reps: 8,
+        target: { load: 85, reps: 8 },
+        lastTime: "Última vez: 82,5 kg × 8 · 82,5 kg × 8 · 80 kg × 9",
       },
       {
         words: [{ text: "mesma" }, { text: "coisa," }, { text: "só" }, { text: "que" }, { text: "nove", num: "reps" }],
         exercise: "Agachamento livre",
         load: 85,
         reps: 9,
+        target: { load: 85, reps: 8 },
+        lastTime: "Última vez: 82,5 kg × 8 · 82,5 kg × 8 · 80 kg × 9",
       },
     ] as Utterance[],
   },
@@ -75,7 +91,7 @@ const pt = {
     title: "O app desenha o que você levantou.",
     body: "Cada exercício abre com o desenho da sua série mais pesada: as anilhas na barra, os halteres, o pino na máquina. Você sabe o que pôr na barra sem fazer conta de anilha.",
     stages: [
-      { kind: "barbell", total: 85, caption: "20 + 10 + 2,5 de cada lado · barra de 20 kg" },
+      { kind: "barbell", total: 85, caption: "25 + 5 + 2,5 de cada lado · barra de 20 kg" },
       { kind: "dumbbells", total: 14, caption: "14 kg em cada mão" },
       { kind: "machine", total: 7, caption: "Pino na placa 7" },
       { kind: "pullUp", total: 10, caption: "Peso do corpo + 10 kg" },
@@ -86,9 +102,9 @@ const pt = {
     title: "Seus números sem planilha.",
     body: "Recordes, a semana contra a anterior, o calendário do mês e quantas séries cada músculo levou. Tudo sai das séries que você falou.",
     screens: [
-      { file: "recorde", caption: "Fim do treino: o recorde carregado na barra." },
-      { file: "historico", caption: "Histórico por semana, com o total levantado." },
-      { file: "semana", caption: "Sequência, calendário e séries por músculo." },
+      { file: "fim-recorde", caption: "Fim do treino: o recorde carregado na barra e o total contra a última vez." },
+      { file: "historico-resumo", caption: "Semanas seguidas, esta semana contra a passada e o mês no calendário." },
+      { file: "exercicio-progresso", caption: "Cada exercício com o recorde e a série mais pesada de cada treino." },
       { file: "conquistas", caption: "Conquistas desenhadas como anilhas." },
     ],
     voiceNumber: "24 de 24",
@@ -186,11 +202,14 @@ const en: Content = {
     title: ["Hold,", "talk,", "done."],
     lede: "Log every set of your workout by talking. Hold the button, say the exercise, the weight and the reps, and Halto writes it down.",
     note: "iPhone first, Android next. Join the waitlist and get a free month.",
-    hold: "Hold to talk",
+    hold: "Hold to log",
     listening: "Listening…",
     workout: "Workout A",
-    edit: "Edit",
-    setsTitle: "Today's sets",
+    edit: "Finish",
+    today: "Today",
+    rest: "rest",
+    undo: "Undo",
+    scheme: "4 sets · 8–12 reps",
     perSide: "per side",
     bar: "20 kg bar",
     utterances: [
@@ -199,18 +218,25 @@ const en: Content = {
         exercise: "Barbell bench press",
         load: 60,
         reps: 10,
+        target: { load: 57.5, reps: 10 },
+        lastTime: "Last time: 57.5 kg × 10 · 57.5 kg × 9 · 55 kg × 10",
+        record: "Record on Barbell bench press: 60 kg",
       },
       {
         words: [{ text: "squat," }, { text: "eighty-five,", num: "load" }, { text: "eight", num: "reps" }],
         exercise: "Barbell back squat",
         load: 85,
         reps: 8,
+        target: { load: 85, reps: 8 },
+        lastTime: "Last time: 82.5 kg × 8 · 82.5 kg × 8 · 80 kg × 9",
       },
       {
         words: [{ text: "same" }, { text: "again," }, { text: "but" }, { text: "nine", num: "reps" }],
         exercise: "Barbell back squat",
         load: 85,
         reps: 9,
+        target: { load: 85, reps: 8 },
+        lastTime: "Last time: 82.5 kg × 8 · 82.5 kg × 8 · 80 kg × 9",
       },
     ],
   },
@@ -237,7 +263,7 @@ const en: Content = {
     title: "The app draws what you lifted.",
     body: "Every exercise opens with a drawing of your heaviest set: the plates on the bar, the dumbbells, the pin in the stack. You know what to load without doing plate math.",
     stages: [
-      { kind: "barbell", total: 85, caption: "20 + 10 + 2.5 per side · 20 kg bar" },
+      { kind: "barbell", total: 85, caption: "25 + 5 + 2.5 per side · 20 kg bar" },
       { kind: "dumbbells", total: 14, caption: "14 kg in each hand" },
       { kind: "machine", total: 7, caption: "Pin on plate 7" },
       { kind: "pullUp", total: 10, caption: "Bodyweight + 10 kg" },
@@ -249,9 +275,9 @@ const en: Content = {
     title: "Your numbers, no spreadsheet.",
     body: "Records, this week against last, the month's calendar and how many sets each muscle got. All of it comes from the sets you said out loud.",
     screens: [
-      { file: "recorde", caption: "End of the workout: the record loaded on the bar." },
-      { file: "historico", caption: "History by week, with the total lifted." },
-      { file: "semana", caption: "Streak, calendar and sets per muscle." },
+      { file: "fim-recorde", caption: "End of the workout: the record loaded on the bar and the total against last time." },
+      { file: "historico-resumo", caption: "Weeks in a row, this week against last and the month on a calendar." },
+      { file: "exercicio-progresso", caption: "Every exercise with its record and the heaviest set of each workout." },
       { file: "conquistas", caption: "Achievements drawn as plates." },
     ],
     voiceNumber: "24 of 24",

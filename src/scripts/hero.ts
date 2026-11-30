@@ -1,20 +1,20 @@
 // The hero demo: a sentence is said out loud, turns into numbers, and the numbers land in
-// the phone as a logged set while the plates slide onto the bar.
+// the phone as a logged set, the way the app does it: the set gets its check, the bar shows
+// what was lifted, "Undo" appears with what was heard, a record toast if it's a record, and
+// the rest timer starts.
 //
 // The page already renders the end state, so without JavaScript or with reduced motion the
-// visitor sees the finished set. Here we reset to the start and loop through the sentences
-// while the hero is on screen.
+// visitor sees the finished sets. Here we reset to the start and loop while it's on screen.
 import { gsap } from "gsap";
 import { barbell, perSide, kgLabel } from "../lib/drawings";
 import type { Utterance } from "../lib/content";
 
-type Config = { utterances: Utterance[]; locale: string; perSide: string; bar: string };
+type Config = { utterances: Utterance[]; locale: string; perSide: string; bar: string; hold: string };
 
 export function startHero(): void {
   const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
   if (!stage) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (reduce.matches) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.dataset.ready = "true";
     return;
   }
@@ -23,38 +23,54 @@ export function startHero(): void {
   const q = <T extends Element>(sel: string) => stage.querySelector<T>(sel)!;
   const spoken = q<HTMLElement>("[data-spoken]");
   const exerciseEl = q<HTMLElement>("[data-exercise]");
+  const countEl = q<HTMLElement>("[data-count]");
+  const targetEl = q<HTMLElement>("[data-target]");
+  const lastEl = q<HTMLElement>("[data-last]");
   const barEl = q<HTMLElement>("[data-bar]");
   const captionEl = q<HTMLElement>("[data-caption]");
   const setsEl = q<HTMLOListElement>("[data-sets]");
+  const toast = q<HTMLElement>("[data-toast]");
+  const confirm = q<HTMLElement>("[data-confirm]");
+  const confirmText = q<HTMLElement>("[data-confirm-text]");
+  const hint = q<HTMLElement>("[data-hint]");
   const mic = q<HTMLElement>("[data-mic]");
   const ring = q<HTMLElement>(".ring");
-  const micLabel = q<HTMLElement>("[data-mic-label]");
-  const waves = stage.querySelectorAll<SVGRectElement>(".mw");
+  const rest = q<HTMLElement>("[data-rest]");
+  const restTime = q<HTMLElement>("[data-rest-time]");
+  const restArc = q<SVGCircleElement>("[data-rest-arc]");
 
   const fmt = (kg: number) => kgLabel(kg, cfg.locale);
   const caption = (kg: number) => {
     const plates = perSide(kg);
-    if (plates.length === 0) return cfg.bar;
-    return `${plates.map(fmt).join(" + ")} ${cfg.perSide} · ${cfg.bar}`;
+    return plates.length ? `${plates.map(fmt).join(" + ")} ${cfg.perSide} · ${cfg.bar}` : cfg.bar;
   };
   const numberText = (u: Utterance, kind: "load" | "reps") =>
     kind === "load" ? `${fmt(u.load)} kg` : `× ${u.reps}`;
 
   let exercise = "";
-  let barLoad = 20;
+  let barLoad = 0;
   let visible = true;
   let resume: (() => void) | null = null;
+  let restClock: gsap.core.Tween | null = null;
 
   const wait = (s: number) => new Promise<void>((r) => gsap.delayedCall(s, r));
   const whenVisible = () =>
     visible && !document.hidden ? Promise.resolve() : new Promise<void>((r) => (resume = r));
 
-  function showExercise(name: string) {
-    exercise = name;
-    exerciseEl.textContent = name;
-    barLoad = 20;
-    barEl.innerHTML = barbell([], { locale: cfg.locale });
-    captionEl.textContent = caption(20);
+  function drawBar(kg: number) {
+    barLoad = kg;
+    barEl.innerHTML = barbell(perSide(kg), { locale: cfg.locale });
+    captionEl.textContent = caption(kg);
+  }
+
+  function showExercise(u: Utterance) {
+    exercise = u.exercise;
+    exerciseEl.textContent = u.exercise;
+    countEl.textContent = "0/4";
+    targetEl.textContent = `${fmt(u.target.load)} kg × ${u.target.reps}`;
+    lastEl.textContent = u.lastTime;
+    hint.textContent = `${cfg.hold} ${u.exercise}`;
+    drawBar(u.target.load);
     setsEl.replaceChildren();
   }
 
@@ -79,52 +95,64 @@ export function startHero(): void {
     return li;
   }
 
+  /** Slides the plates of a new load onto the bar, inner plate first. */
   function loadBar(kg: number): gsap.core.Timeline {
     const tl = gsap.timeline();
     if (kg === barLoad) {
       tl.fromTo(barEl, { scale: 1 }, { scale: 1.04, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out" });
       return tl;
     }
-    barLoad = kg;
-    barEl.innerHTML = barbell(perSide(kg), { locale: cfg.locale });
-    captionEl.textContent = caption(kg);
-    const plates = barEl.querySelectorAll<SVGGElement>(".d-plate");
-    plates.forEach((p) => {
-      const order = Number(p.dataset.order);
+    drawBar(kg);
+    barEl.querySelectorAll<SVGGElement>(".d-plate").forEach((p) => {
       const from = p.dataset.side === "left" ? -36 : 36;
-      tl.from(p, { x: from, opacity: 0, duration: 0.42, ease: "back.out(1.6)" }, order * 0.12);
+      tl.from(p, { x: from, opacity: 0, duration: 0.42, ease: "back.out(1.6)" }, Number(p.dataset.order) * 0.12);
     });
     tl.from(captionEl, { opacity: 0, duration: 0.3 }, 0.1);
     return tl;
   }
 
+  function startRest() {
+    restClock?.kill();
+    const clock = { s: 90 };
+    gsap.set(rest, { opacity: 1 });
+    gsap.set(restArc, { strokeDashoffset: 0, opacity: 1 });
+    restTime.textContent = "1:30";
+    restClock = gsap.to(clock, {
+      s: 84,
+      duration: 6,
+      ease: "none",
+      onUpdate: () => {
+        const s = Math.ceil(clock.s);
+        restTime.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        restArc.style.strokeDashoffset = String(((90 - clock.s) / 90) * 100);
+      },
+    });
+  }
+
+  function stopRest() {
+    restClock?.kill();
+    gsap.to([rest, restArc], { opacity: 0, duration: 0.2 });
+  }
+
   async function say(u: Utterance) {
     if (u.exercise !== exercise) {
-      await gsap.to([exerciseEl, barEl, captionEl, setsEl], { opacity: 0, duration: 0.2 });
-      showExercise(u.exercise);
-      await gsap.to([exerciseEl, barEl, captionEl, setsEl], { opacity: 1, duration: 0.25 });
+      const card = [exerciseEl, countEl, targetEl, lastEl, barEl, captionEl, setsEl, hint];
+      await gsap.to(card, { opacity: 0, duration: 0.2 });
+      showExercise(u);
+      await gsap.to(card, { opacity: 1, duration: 0.25 });
     }
 
     const words = renderWords(u);
     gsap.set(words, { opacity: 0, y: 18, "--w": 62 });
 
-    // Hold the button.
-    micLabel.textContent = micLabel.dataset.listening ?? "";
+    // Hold the button: the rest timer gives way to the microphone.
+    stopRest();
+    gsap.to(confirm, { opacity: 0, y: 6, duration: 0.2 });
     gsap.to(mic, { scale: 0.92, duration: 0.15, ease: "power2.out" });
     const ringTween = gsap.fromTo(
       ring,
-      { opacity: 0.9, scale: 0.85 },
-      { opacity: 0.35, scale: 1.18, duration: 0.5, repeat: -1, yoyo: true, ease: "sine.inOut" },
-    );
-    const waveTweens = Array.from(waves).map((w, i) =>
-      gsap.to(w, {
-        scaleY: () => 0.5 + Math.random() * 1.1,
-        duration: 0.12 + i * 0.03,
-        repeat: -1,
-        repeatRefresh: true,
-        yoyo: true,
-        ease: "sine.inOut",
-      }),
+      { opacity: 0.9, scale: 0.9 },
+      { opacity: 0.3, scale: 1.2, duration: 0.5, repeat: -1, yoyo: true, ease: "sine.inOut" },
     );
 
     // Each word arrives at the width of the volume it was said at.
@@ -140,17 +168,14 @@ export function startHero(): void {
 
     // Let go.
     ringTween.kill();
-    waveTweens.forEach((t) => t.kill());
     gsap.to(ring, { opacity: 0, duration: 0.2 });
-    gsap.to(waves, { scaleY: 1, duration: 0.2 });
     gsap.to(mic, { scale: 1, duration: 0.3, ease: "back.out(2)" });
-    micLabel.textContent = micLabel.dataset.hold ?? "";
     await wait(0.25);
 
     // The words that carry numbers turn into numbers; the rest fades back.
     const nums = words.filter((w) => w.dataset.num);
-    const rest = words.filter((w) => !w.dataset.num);
-    gsap.to(rest, { opacity: 0.3, duration: 0.3 });
+    const others = words.filter((w) => !w.dataset.num);
+    gsap.to(others, { opacity: 0.3, duration: 0.3 });
     await gsap.to(nums, { opacity: 0, y: -8, duration: 0.14, ease: "power2.in" });
     nums.forEach((w) => {
       w.textContent = numberText(u, w.dataset.num as "load" | "reps");
@@ -179,16 +204,34 @@ export function startHero(): void {
         i * 0.05,
       );
     });
-    fly.to(rest, { opacity: 0, duration: 0.3 }, 0);
+    fly.to(others, { opacity: 0, duration: 0.3 }, 0);
     fly.fromTo(
       row,
       { opacity: 0, y: 10, backgroundColor: "rgba(204,252,79,0.35)" },
-      { opacity: 1, y: 0, backgroundColor: "#0A4227", duration: 0.6, ease: "power2.out" },
+      { opacity: 1, y: 0, backgroundColor: "rgba(204,252,79,0)", duration: 0.7, ease: "power2.out" },
       0.42,
     );
+    fly.call(() => (countEl.textContent = `${setsEl.children.length}/4`), [], 0.5);
     fly.add(loadBar(u.load), 0.5);
+    fly.call(
+      () => {
+        confirmText.textContent = `“${u.words.map((w) => w.text).join(" ")}”`;
+        startRest();
+      },
+      [],
+      0.6,
+    );
+    fly.fromTo(confirm, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3 }, 0.6);
+    if (u.record) {
+      fly.call(() => {
+        toast.textContent = u.record ?? "";
+        toast.hidden = false;
+      }, [], 0.7);
+      fly.fromTo(toast, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.8)" }, 0.7);
+      fly.to(toast, { y: -30, opacity: 0, duration: 0.3, ease: "power2.in" }, 2.6);
+    }
     await fly;
-    await wait(1.5);
+    await wait(u.record ? 0.6 : 1.5);
   }
 
   async function loop() {
@@ -201,8 +244,10 @@ export function startHero(): void {
   }
 
   // Reset to the start and go.
-  showExercise(cfg.utterances[0].exercise);
+  showExercise(cfg.utterances[0]);
   spoken.replaceChildren();
+  gsap.set(confirm, { opacity: 0 });
+  gsap.set([rest, restArc], { opacity: 0 });
   stage.dataset.ready = "true";
 
   new IntersectionObserver(

@@ -1,5 +1,4 @@
 ---
-import { existsSync } from "node:fs";
 import type { Content } from "../lib/content";
 
 interface Props {
@@ -7,12 +6,9 @@ interface Props {
 }
 const { t } = Astro.props;
 const p = t.proof;
-// Real screenshots from a seeded demo account live in public/screens (see README).
-const screens = p.screens.map((s) => ({
-  ...s,
-  src: `/screens/${s.file}.webp`,
-  ready: existsSync(new URL(`../../public/screens/${s.file}.webp`, import.meta.url)),
-}));
+// Real screenshots from a seeded demo account (formwise backend/scripts/seed_demo.py),
+// captured by the opt-in UI test testCaptureLandingScreens, in public/screens.
+const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }));
 ---
 
 <section class="section proof" aria-labelledby="proof-title">
@@ -27,11 +23,7 @@ const screens = p.screens.map((s) => ({
           <li class="shot">
             <figure>
               <div class="frame">
-                {s.ready ? (
-                  <img src={s.src} alt="" width="603" height="1311" loading="lazy" decoding="async" />
-                ) : (
-                  <div class="missing" />
-                )}
+                <img src={s.src} alt="" width="603" height="1311" loading="lazy" decoding="async" />
               </div>
               <figcaption>{s.caption}</figcaption>
             </figure>
@@ -90,8 +82,7 @@ const screens = p.screens.map((s) => ({
     overflow: hidden;
   }
 
-  .frame img,
-  .missing {
+  .frame img {
     width: 100%;
     height: 100%;
     object-fit: cover;
