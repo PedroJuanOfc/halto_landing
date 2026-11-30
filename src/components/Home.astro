@@ -1,0 +1,43 @@
+---
+import type { Content } from "../lib/content";
+import Base from "../layouts/Base.astro";
+import Hero from "./Hero.astro";
+import Taps from "./Taps.astro";
+import Equipment from "./Equipment.astro";
+import Proof from "./Proof.astro";
+import Plans from "./Plans.astro";
+import Join from "./Join.astro";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+const app = {
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  name: "Halto",
+  operatingSystem: "iOS",
+  applicationCategory: "HealthApplication",
+  inLanguage: ["pt-BR", "en"],
+  description: t.meta.description,
+  url: new URL(t.path, Astro.site).toString(),
+  offers: [
+    { "@type": "Offer", price: "19.90", priceCurrency: "BRL", description: t.pricing.monthly.period },
+    { "@type": "Offer", price: "149.90", priceCurrency: "BRL", description: t.pricing.yearly.period },
+  ],
+};
+---
+
+<Base t={t} alternate={{ pt: "/", en: "/en/" }}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(app)} />
+  <Hero t={t} />
+  <Taps t={t} />
+  <Equipment t={t} />
+  <Proof t={t} />
+  <Plans t={t} />
+  <Join t={t} />
+  <script>
+    import "../scripts/smooth";
+    import "../scripts/waitlist";
+  </script>
+</Base>
