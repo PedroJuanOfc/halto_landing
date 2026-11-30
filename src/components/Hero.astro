@@ -1,0 +1,448 @@
+---
+import type { Content } from "../lib/content";
+import { barbell, perSide, kgLabel } from "../lib/drawings";
+import WaitlistForm from "./WaitlistForm.astro";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+const h = t.hero;
+
+// Without JavaScript (and with reduced motion) the phone shows where the demo ends: the last
+// exercise with every set of it logged.
+const last = h.utterances[h.utterances.length - 1];
+const lastSets = h.utterances.filter((u) => u.exercise === last.exercise);
+const plates = perSide(last.load);
+const caption = (kg: number) => {
+  const side = perSide(kg).map((p) => kgLabel(p, t.locale)).join(" + ");
+  return `${side} ${h.perSide} · ${h.bar}`;
+};
+const data = JSON.stringify({
+  utterances: h.utterances,
+  locale: t.locale,
+  perSide: h.perSide,
+  bar: h.bar,
+});
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-title" class="display hero-title">
+        {h.title.map((line) => <span class="line">{line}</span>)}
+      </h1>
+      <p class="lede">{h.lede}</p>
+      <WaitlistForm t={t} id="hero-form" variant="compact" source="hero" />
+      <p class="note soft">{h.note}</p>
+    </div>
+
+    <div class="stage" data-hero-stage data-ready="false" data-config={data} aria-hidden="true">
+      <p class="spoken display" data-spoken>
+        {
+          last.words.map((w) => (
+            <span class:list={["w", w.num && "num"]} data-num={w.num}>
+              {w.text}
+            </span>
+          ))
+        }
+      </p>
+
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons"><i></i><i></i><b></b></span></div>
+          <div class="topbar">
+            <span class="back">‹</span>
+            <span class="topbar-title">{h.workout}</span>
+            <span class="chip-edit">{h.edit}</span>
+          </div>
+
+          <div class="card">
+            <p class="ex-name" data-exercise>{last.exercise}</p>
+            <div class="bar-wrap" data-bar set:html={barbell(plates, { locale: t.locale })} />
+            <p class="bar-caption" data-caption>{caption(last.load)}</p>
+          </div>
+
+          <p class="sets-title">{h.setsTitle}</p>
+          <ol class="sets" data-sets>
+            {
+              lastSets.map((u, i) => (
+                <li class="set">
+                  <span class="set-n">{i + 1}</span>
+                  <span class="set-v">
+                    {kgLabel(u.load, t.locale)} kg × {u.reps}
+                  </span>
+                  <span class="set-ok">✓</span>
+                </li>
+              ))
+            }
+          </ol>
+
+          <div class="mic-area">
+            <div class="mic" data-mic>
+              <span class="ring"></span>
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+                <rect class="mw" x="5" y="9" width="2.6" height="6" rx="1.3"></rect>
+                <rect class="mw" x="10.7" y="5" width="2.6" height="14" rx="1.3"></rect>
+                <rect class="mw" x="16.4" y="9" width="2.6" height="6" rx="1.3"></rect>
+              </svg>
+            </div>
+            <p class="mic-label" data-mic-label data-hold={h.hold} data-listening={h.listening}>{h.hold}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startHero } from "../scripts/hero";
+  startHero();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(96px, 12vw, 140px);
+    padding-bottom: clamp(56px, 8vw, 120px);
+    overflow: clip;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 80px);
+  }
+
+  .hero-copy {
+    display: grid;
+    gap: 28px;
+    align-content: center;
+  }
+
+  .hero-title {
+    font-size: clamp(5rem, min(11vw, 19svh), 11.5rem);
+    line-height: 0.8;
+    display: grid;
+    padding-bottom: 0.1em;
+  }
+
+  .hero-title .line:last-child {
+    color: var(--lime);
+  }
+
+  .note {
+    font-size: 0.9375rem;
+    margin-top: -12px;
+  }
+
+  /* The demo */
+  .stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding-top: clamp(84px, 9vw, 120px);
+  }
+
+  .spoken {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(118%, 640px);
+    transform: translateX(-50%);
+    z-index: 2;
+    text-align: center;
+    font-size: clamp(2rem, 3.6vw, 3.5rem);
+    line-height: 0.95;
+    text-wrap: balance;
+    pointer-events: none;
+    contain: layout;
+  }
+
+  .spoken :global(.w) {
+    display: inline-block;
+    font-stretch: calc(var(--w, 62) * 1%);
+    will-change: transform, opacity;
+  }
+
+  .spoken :global(.w.num) {
+    color: var(--lime);
+  }
+
+  .phone {
+    position: relative;
+    width: clamp(220px, calc((100svh - 230px) * 0.4615), 310px);
+    aspect-ratio: 9 / 19.5;
+    border-radius: 52px;
+    background: #050605;
+    padding: 11px;
+    box-shadow:
+      0 0 0 1.5px #2b302c,
+      0 40px 80px -30px rgb(0 0 0 / 0.65);
+  }
+
+  .island {
+    position: absolute;
+    top: 21px;
+    left: 50%;
+    width: 31%;
+    height: 26px;
+    transform: translateX(-50%);
+    border-radius: 20px;
+    background: #000;
+    z-index: 3;
+  }
+
+  .screen {
+    position: relative;
+    height: 100%;
+    border-radius: 42px;
+    background: var(--ground);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 18px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 12px 0;
+    font-weight: 700;
+    font-size: 13px;
+    height: 22px;
+  }
+
+  .status-icons {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .status-icons i {
+    width: 14px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--cream);
+    opacity: 0.9;
+  }
+
+  .status-icons b {
+    width: 22px;
+    height: 11px;
+    border-radius: 3px;
+    background: var(--lime);
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin: 18px 0 14px;
+  }
+
+  .back {
+    font-size: 26px;
+    line-height: 1;
+    color: var(--cream);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--raised);
+    display: grid;
+    place-items: center;
+    padding-bottom: 3px;
+  }
+
+  .topbar-title {
+    font-stretch: 62%;
+    font-weight: 900;
+    font-size: 17px;
+  }
+
+  .chip-edit {
+    justify-self: end;
+    color: var(--lime);
+    background: var(--raised);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .card {
+    background: var(--raised);
+    border-radius: 18px;
+    padding: 14px 12px 12px;
+    box-shadow: inset 0 1px 0 var(--highlight);
+  }
+
+  .ex-name {
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: 17px;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .bar-wrap {
+    margin: 12px 0 8px;
+  }
+
+  .bar-wrap :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .bar-caption {
+    color: var(--soft);
+    font-size: 11.5px;
+    text-align: center;
+  }
+
+  .sets-title {
+    margin: 16px 2px 8px;
+    color: var(--soft);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .sets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .sets :global(.set) {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    background: var(--raised);
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+
+  .sets :global(.set-n) {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--raised-high);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .sets :global(.set-v) {
+    font-stretch: 62%;
+    font-weight: 900;
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sets :global(.set-ok) {
+    color: var(--lime);
+    font-weight: 900;
+  }
+
+  .mic-area {
+    margin-top: auto;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
+
+  .mic {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--lime);
+    display: grid;
+    place-items: center;
+  }
+
+  .mic svg {
+    position: relative;
+    z-index: 1;
+    fill: var(--ground);
+  }
+
+  .mw {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .ring {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: rgb(204 252 79 / 0.14);
+    opacity: 0;
+  }
+
+  .mic-label {
+    color: var(--soft);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Before the script takes over, hide what it animates in, so nothing flashes. */
+  :global(html.js) .stage[data-ready="false"] .spoken,
+  :global(html.js) .stage[data-ready="false"] .sets {
+    visibility: hidden;
+  }
+
+  /* Narrow screens: the demo comes right after the title, before the form, so people
+     coming from Instagram see what the app does without scrolling. */
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .hero-copy {
+      display: contents;
+    }
+
+    .hero-title {
+      order: 1;
+      font-size: clamp(4.5rem, 21vw, 8rem);
+    }
+
+    .lede {
+      order: 2;
+    }
+
+    .stage {
+      order: 3;
+      padding-top: clamp(84px, 21vw, 130px);
+    }
+
+    .hero-copy > :global(form) {
+      order: 4;
+    }
+
+    .note {
+      order: 5;
+      margin-top: 0;
+    }
+
+    .spoken {
+      width: 100%;
+      font-size: clamp(1.75rem, 8vw, 3rem);
+    }
+
+    .phone {
+      width: min(290px, 74vw);
+    }
+  }
+</style>

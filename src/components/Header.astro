@@ -1,0 +1,83 @@
+---
+import type { Content } from "../lib/content";
+import Logo from "./Logo.astro";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+const home = t.path;
+const story = t.lang === "en" ? "/en/bastidores/" : "/bastidores/";
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={home} aria-label={t.nav.home}>
+      <Logo size={30} />
+      <span class="wordmark">Halto</span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a class="nav-link" href={story}>{t.nav.story}</a>
+      <a class="btn btn-ghost nav-join" href={`${home}#lista`}>{t.nav.join}</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 20;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 20px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .wordmark {
+    font-stretch: 62%;
+    font-weight: 900;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 3vw, 28px);
+  }
+
+  .nav-link {
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--soft);
+    padding: 12px 0;
+  }
+
+  .nav-link:hover {
+    color: var(--cream);
+  }
+
+  .nav-join {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 560px) {
+    .nav-link {
+      display: none;
+    }
+  }
+</style>

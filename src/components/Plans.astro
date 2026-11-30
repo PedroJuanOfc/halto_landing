@@ -1,0 +1,161 @@
+---
+// Template routines and the price, side by side in one section: what you start with and
+// what it costs.
+import type { Content } from "../lib/content";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+const r = t.routines;
+const p = t.pricing;
+---
+
+<section class="section plans" aria-labelledby="routines-title">
+  <div class="wrap">
+    <div class="routines">
+      <div class="intro">
+        <h2 id="routines-title" class="h2">{r.title}</h2>
+        <p class="lede soft">{r.body}</p>
+      </div>
+      <ul class="list" role="list">
+        {
+          r.items.map((item) => (
+            <li>
+              <span class="name display">{item.name}</span>
+              <span class="summary soft">{item.summary}</span>
+              <span class="days">{r.perWeek(item.days)}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="price" aria-labelledby="price-title">
+      <h2 id="price-title" class="h2">{p.title}</h2>
+      <div class="tiers">
+        <p class="tier">
+          <span class="display amount">{p.monthly.price}</span>
+          <span class="period">{p.monthly.period}</span>
+        </p>
+        <p class="tier">
+          <span class="display amount">{p.yearly.price}</span>
+          <span class="period">
+            {p.yearly.period} <span class="soft">· {p.yearly.note}</span>
+          </span>
+        </p>
+      </div>
+      <p class="trial">{p.trial}</p>
+      <p class="founder">{p.founder}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .routines {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+
+  .intro {
+    display: grid;
+    gap: 20px;
+    position: sticky;
+    top: 48px;
+  }
+
+  .intro .lede {
+    max-width: 34ch;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--raised-high);
+  }
+
+  .list li:last-child {
+    border-bottom: 1px solid var(--raised-high);
+  }
+
+  .name {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    line-height: 0.95;
+  }
+
+  .summary {
+    grid-column: 1;
+  }
+
+  .days {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-weight: 700;
+    color: var(--lime);
+    white-space: nowrap;
+  }
+
+  .price {
+    margin-top: clamp(96px, 14vw, 180px);
+    display: grid;
+    gap: 24px;
+  }
+
+  .tiers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px clamp(32px, 6vw, 96px);
+    margin-top: 8px;
+  }
+
+  .tier {
+    display: grid;
+    gap: 6px;
+  }
+
+  .amount {
+    font-size: clamp(4rem, 9vw, 7.5rem);
+  }
+
+  .period {
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+
+  .trial {
+    font-size: 1.125rem;
+    max-width: 52ch;
+  }
+
+  .founder {
+    justify-self: start;
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--lime);
+    padding: 14px 18px;
+    border-radius: var(--r-control);
+    box-shadow: inset 0 0 0 1.5px var(--lime);
+    max-width: 56ch;
+  }
+
+  @media (max-width: 900px) {
+    .routines {
+      grid-template-columns: 1fr;
+    }
+
+    .intro {
+      position: static;
+    }
+  }
+</style>

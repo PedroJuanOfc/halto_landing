@@ -1,0 +1,107 @@
+---
+import type { Content } from "../lib/content";
+import WaitlistForm from "./WaitlistForm.astro";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+---
+
+<section class="section join" id="lista" aria-labelledby="join-title">
+  <div class="wrap grid">
+    <div class="form-side">
+      <h2 id="join-title" class="h2 big">{t.waitlist.title}</h2>
+      <p class="lede">{t.waitlist.body}</p>
+      <WaitlistForm t={t} id="join-form" variant="full" source="footer" />
+    </div>
+    <div class="faq">
+      <h2 class="faq-title">{t.faq.title}</h2>
+      {
+        t.faq.items.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <p class="soft">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .join {
+    background: var(--forest);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(48px, 8vw, 120px);
+    align-items: start;
+  }
+
+  .form-side {
+    display: grid;
+    gap: 24px;
+  }
+
+  .big {
+    font-size: clamp(4rem, 11vw, 9rem);
+  }
+
+  .faq-title {
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: 1.25rem;
+    color: var(--soft);
+    margin-bottom: 12px;
+  }
+
+  details {
+    border-top: 1px solid var(--raised-high);
+  }
+
+  details:last-child {
+    border-bottom: 1px solid var(--raised-high);
+  }
+
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
+    font-weight: 700;
+    font-size: 1.125rem;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "+";
+    color: var(--lime);
+    font-weight: 900;
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  details p {
+    padding: 0 0 20px;
+    max-width: 52ch;
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

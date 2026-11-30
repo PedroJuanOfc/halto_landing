@@ -1,0 +1,226 @@
+/* Halto site tokens. Colors and radii come from the app (formwise ios/Formwise/Support/Theme.swift). */
+:root {
+  --forest: #023a1c;
+  --ground: #03301a;
+  --raised: #0a4227;
+  --raised-high: #135233;
+  --cream: #fbf5e9;
+  --soft: #a9bfa9;
+  --lime: #ccfc4f;
+  --plate-light: #85b000;
+  --plate-small: #33a6a0;
+  --bar: #9aa89c;
+  --danger: #ff8a80;
+  --highlight: rgb(251 245 233 / 0.07);
+
+  --r-chip: 10px;
+  --r-control: 14px;
+  --r-card: 20px;
+  --r-hero: 28px;
+
+  --font: "Archivo Variable", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(16px, 5vw, 64px);
+  --max: 1280px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--cream);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-stretch: 100%;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* The scoreboard type: compressed and black, like the app's numbers and titles. */
+.display {
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+
+.h2 {
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.lede {
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.45;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: clamp(96px, 14vw, 200px);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--r-control);
+  background: var(--cream);
+  color: var(--ground);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ground);
+}
+
+/* Buttons: one filled lime thing per screen, the rest outlined. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: var(--r-control);
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: 1.125rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--lime);
+  color: var(--ground);
+}
+
+.btn-primary:hover {
+  background: #d8ff70;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--lime);
+  box-shadow: inset 0 0 0 1.5px var(--lime);
+}
+
+.btn-ghost:hover {
+  background: rgb(204 252 79 / 0.08);
+}
+
+/* Drawings keep their proportions; text inside them uses the compressed face. */
+.drawing text {
+  font-family: var(--font);
+  font-stretch: 62%;
+  font-weight: 900;
+}
+
+.d-plate-label {
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.d-pin-label {
+  font-size: 22px;
+}
+
+.d-kb-label {
+  font-size: 18px;
+}
+
+.d-hang-label {
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

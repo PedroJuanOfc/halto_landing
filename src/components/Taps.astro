@@ -1,0 +1,154 @@
+---
+import type { Content } from "../lib/content";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+const s = t.taps;
+const total = s.typingTaps.reduce((a, b) => a + b, 0);
+---
+
+<section class="section taps" aria-labelledby="taps-title" data-taps>
+  <div class="wrap">
+    <h2 id="taps-title" class="h2">{s.title}</h2>
+    <div class="cols">
+      <div class="col typing">
+        <p class="col-title">{s.typing}</p>
+        <p class="count display">
+          <span data-count={total}>{total}</span>
+          <small>{s.tapsUnit(total)}</small>
+        </p>
+        <ol class="steps" role="list">
+          {
+            s.typingSteps.map((step, i) => (
+              <li data-step data-taps={s.typingTaps[i]}>
+                <span class="dots" aria-hidden="true">
+                  {Array.from({ length: s.typingTaps[i] }, () => (
+                    <i />
+                  ))}
+                </span>
+                {step}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="col talking">
+        <p class="col-title">{s.talking}</p>
+        <p class="count display lime">
+          <span>1</span>
+          <small>{s.tapsUnit(1)}</small>
+        </p>
+        <ol class="steps" role="list">
+          {
+            s.talkingSteps.map((step) => (
+              <li>
+                <span class="dots" aria-hidden="true">
+                  <i />
+                </span>
+                {step}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+    <p class="lede body soft">{s.body}</p>
+  </div>
+</section>
+
+<script>
+  import { startTaps } from "../scripts/sections";
+  startTaps();
+</script>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(16px, 3vw, 40px);
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+
+  .col {
+    border-radius: var(--r-hero);
+    padding: clamp(24px, 3.5vw, 44px);
+    background: var(--raised);
+    box-shadow: inset 0 1px 0 var(--highlight);
+  }
+
+  .talking {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--lime);
+  }
+
+  .col-title {
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: 1.25rem;
+    color: var(--soft);
+  }
+
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: clamp(6rem, 14vw, 11rem);
+    margin: 12px 0 28px;
+  }
+
+  .count small {
+    font-size: 0.28em;
+    font-stretch: 75%;
+  }
+
+  .lime {
+    color: var(--lime);
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+
+  .dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cream);
+  }
+
+  .talking .dots i {
+    width: 22px;
+    height: 22px;
+    background: var(--lime);
+  }
+
+  .body {
+    margin-top: clamp(32px, 4vw, 48px);
+    max-width: 60ch;
+  }
+
+  @media (max-width: 720px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
