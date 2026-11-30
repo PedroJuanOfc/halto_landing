@@ -146,7 +146,7 @@ const pt = {
       },
       {
         q: "O que acontece com o meu áudio?",
-        a: "Ele é transcrito e descartado na hora. O Halto não guarda gravação nenhuma, só a série que você registrou.",
+        a: "Ele é transcrito e descartado na hora; o Halto não guarda gravação nenhuma. Fica o texto do que você disse e a série, e no app você exporta ou apaga tudo quando quiser.",
       },
       {
         q: "Preciso falar de um jeito certo?",
@@ -302,7 +302,7 @@ const en: Content = {
     items: [
       { q: "When does Halto come out?", a: "On iPhone first, as soon as Apple approves it. People on the waitlist hear before anyone else." },
       { q: "What about Android?", a: "It's being built. Pick Android on the waitlist and I'll let you know when it's out." },
-      { q: "What happens to my audio?", a: "It's transcribed and thrown away right away. Halto keeps no recordings, only the set you logged." },
+      { q: "What happens to my audio?", a: "It's transcribed and thrown away right away; Halto keeps no recordings. What stays is the text of what you said and the set, and you can export or delete all of it in the app." },
       { q: "Do I have to say it a certain way?", a: "No. Say it like you'd tell your training partner: “bench, 60, 10” is enough. You can fix a set by talking, too." },
       { q: "Does it work with loud gym music?", a: "Yes. The voice test had sentences recorded with loud music and out of breath, and Halto got them right." },
     ],
@@ -318,3 +318,4 @@ const en: Content = {
 };
 
 export const content: Record<Lang, Content> = { pt, en };
+export const CONTACT = "oi@usehalto.com";
