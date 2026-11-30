@@ -41,13 +41,16 @@ const data = JSON.stringify({
 
     <div class="stage" data-hero-stage data-ready="false" data-config={data} aria-hidden="true">
       <p class="spoken display" data-spoken>
-        {
-          last.words.map((w) => (
-            <span class:list={["w", w.num && "num"]} data-num={w.num}>
-              {w.text}
-            </span>
+        <span class="q">“</span>{
+          last.words.map((w, i) => (
+            <>
+              <span class:list={["w", w.num && "num"]} data-num={w.num}>
+                {w.text}
+              </span>
+              {i < last.words.length - 1 && " "}
+            </>
           ))
-        }
+        }<span class="q">”</span>
       </p>
 
       <div class="phone">
@@ -182,10 +185,16 @@ const data = JSON.stringify({
     contain: layout;
   }
 
-  .spoken :global(.w) {
+  .spoken :global(.w),
+  .spoken :global(.q) {
     display: inline-block;
-    font-stretch: calc(var(--w, 62) * 1%);
     will-change: transform, opacity;
+  }
+
+  /* While a word turns into a number it keeps its width, so the line doesn't reflow. */
+  .spoken :global(.w.locked) {
+    text-align: center;
+    white-space: nowrap;
   }
 
   .spoken :global(.w.num) {

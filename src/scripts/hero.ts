@@ -74,16 +74,28 @@ export function startHero(): void {
     setsEl.replaceChildren();
   }
 
-  function renderWords(u: Utterance): HTMLElement[] {
-    spoken.replaceChildren();
-    return u.words.map((word) => {
+  /** All words go in at once, invisible, so the line breaks are fixed before any shows. */
+  function renderWords(u: Utterance): { words: HTMLElement[]; quotes: HTMLElement[] } {
+    const quote = (text: string) => {
+      const q = document.createElement("span");
+      q.className = "q";
+      q.textContent = text;
+      return q;
+    };
+    const open = quote("“");
+    const close = quote("”");
+    spoken.replaceChildren(open);
+    const words = u.words.map((word, i) => {
       const span = document.createElement("span");
       span.className = "w";
       span.textContent = word.text;
       if (word.num) span.dataset.num = word.num;
-      spoken.append(span, " ");
+      spoken.append(span);
+      if (i < u.words.length - 1) spoken.append(" ");
       return span;
     });
+    spoken.append(close);
+    return { words, quotes: [open, close] };
   }
 
   function addRow(u: Utterance): HTMLLIElement {
@@ -142,8 +154,8 @@ export function startHero(): void {
       await gsap.to(card, { opacity: 1, duration: 0.25 });
     }
 
-    const words = renderWords(u);
-    gsap.set(words, { opacity: 0, y: 18, "--w": 62 });
+    const { words, quotes } = renderWords(u);
+    gsap.set([...quotes, ...words], { opacity: 0, y: 10 });
 
     // Hold the button: the rest timer gives way to the microphone.
     stopRest();
@@ -155,14 +167,13 @@ export function startHero(): void {
       { opacity: 0.3, scale: 1.2, duration: 0.5, repeat: -1, yoyo: true, ease: "sine.inOut" },
     );
 
-    // Each word arrives at the width of the volume it was said at.
+    // Live captions: each word shows up in its final place as it's said.
     const talk = gsap.timeline();
+    talk.to(quotes[0], { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 0);
     words.forEach((w, i) => {
-      const peak = 80 + Math.random() * 45;
-      talk.to(w, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, i * 0.3);
-      talk.to(w, { "--w": peak, duration: 0.18, ease: "power2.out" }, i * 0.3);
-      talk.to(w, { "--w": 62, duration: 0.42, ease: "power2.inOut" }, i * 0.3 + 0.18);
+      talk.to(w, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.1 + i * 0.32);
     });
+    talk.to(quotes[1], { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, ">-0.15");
     await talk;
     await wait(0.15);
 
@@ -172,9 +183,17 @@ export function startHero(): void {
     gsap.to(mic, { scale: 1, duration: 0.3, ease: "back.out(2)" });
     await wait(0.25);
 
-    // The words that carry numbers turn into numbers; the rest fades back.
+    // Time to read the whole sentence before anything changes.
+    await wait(0.9);
+
+    // The words that carry numbers turn into numbers, each inside the box it already had,
+    // so nothing on the line moves; the rest fades back.
     const nums = words.filter((w) => w.dataset.num);
-    const others = words.filter((w) => !w.dataset.num);
+    const others = [...words.filter((w) => !w.dataset.num), ...quotes];
+    nums.forEach((w) => {
+      w.style.width = `${w.getBoundingClientRect().width}px`;
+      w.classList.add("locked");
+    });
     gsap.to(others, { opacity: 0.3, duration: 0.3 });
     await gsap.to(nums, { opacity: 0, y: -8, duration: 0.14, ease: "power2.in" });
     nums.forEach((w) => {
