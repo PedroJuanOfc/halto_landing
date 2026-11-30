@@ -144,5 +144,5 @@ function stageMotion(stage: HTMLElement, scrubbed: boolean): gsap.core.Timeline 
 
 function plateKg(g: SVGGElement): number {
   const h = Number(g.querySelector("rect")?.getAttribute("height") ?? 0);
-  return h >= 76 ? 20 : h >= 54 ? 10 : h >= 42 ? 5 : h >= 32 ? 2.5 : 1.25;
+  return h >= 80 ? 25 : h >= 76 ? 20 : h >= 64 ? 15 : h >= 54 ? 10 : h >= 42 ? 5 : h >= 32 ? 2.5 : 1.25;
 }
