@@ -1,0 +1,82 @@
+name: halto-landing
+
+# usehalto.com: the static site (web), the waitlist API (api) and its database.
+# Nothing here publishes ports. The public Caddy (formwise/infra) reaches `web` and `api` over
+# the shared external network `edge` (create it once: docker network create edge).
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: halto_landing
+      POSTGRES_USER: halto_landing
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in infra/.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U halto_landing -d halto_landing"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  api:
+    build:
+      context: ../api
+    image: halto-waitlist:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://halto_landing:${POSTGRES_PASSWORD}@postgres:5432/halto_landing
+      WAITLIST_SECRET: ${WAITLIST_SECRET:?WAITLIST_SECRET must be set in infra/.env}
+      PUBLIC_URL: ${PUBLIC_URL:-https://usehalto.com}
+      # Unset: sign-ups are stored unconfirmed and nothing is emailed.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-Halto <oi@usehalto.com>}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # db: Postgres. edge: reachable by the public Caddy. egress: Resend.
+    networks:
+      db:
+      egress:
+      edge:
+        aliases: [halto-landing-api]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build:
+      context: ..
+    image: halto-landing-web:latest
+    restart: unless-stopped
+    networks:
+      edge:
+        aliases: [halto-landing-web]
+    read_only: true
+    tmpfs:
+      - /data
+      - /config
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres-data:
+
+networks:
+  db:
+    internal: true
+  egress:
+  edge:
+    external: true
