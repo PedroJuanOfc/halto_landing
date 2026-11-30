@@ -1,0 +1,166 @@
+---
+import type { Content } from "../lib/content";
+import { barbell, dumbbells, machine, pullUp, perSide } from "../lib/drawings";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+const e = t.equipment;
+
+const draw = (kind: string, total: number) => {
+  switch (kind) {
+    case "barbell":
+      return barbell(perSide(total), { locale: t.locale });
+    case "dumbbells":
+      return dumbbells(total);
+    case "machine":
+      return machine(total);
+    default:
+      return pullUp(total, t.locale);
+  }
+};
+---
+
+<section class="section equipment" aria-labelledby="equip-title" data-equipment>
+  <div class="wrap layout">
+    <div class="copy">
+      <h2 id="equip-title" class="h2">{e.title}</h2>
+      <p class="lede soft">{e.body}</p>
+    </div>
+    <ol class="stages" role="list">
+      {
+        e.stages.map((s, i) => (
+          <li class="stage" data-stage={i} data-kind={s.kind}>
+            <div class="art" set:html={draw(s.kind, s.total)} />
+            <p class="readout">
+              <span class="display value">
+                {s.kind === "machine" ? s.total : s.total.toLocaleString(t.locale)}
+              </span>
+              <span class="unit display">{e.units[s.kind as keyof typeof e.units]}</span>
+            </p>
+            <p class="caption soft">{s.caption}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { startEquipment } from "../scripts/sections";
+  startEquipment();
+</script>
+
+<style>
+  .equipment {
+    background: var(--forest);
+  }
+
+  .layout {
+    display: grid;
+    gap: clamp(40px, 6vw, 80px);
+  }
+
+  .copy {
+    display: grid;
+    gap: 20px;
+    max-width: 760px;
+  }
+
+  .copy .lede {
+    max-width: 46ch;
+  }
+
+  .stages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 32px);
+  }
+
+  .stage {
+    background: var(--ground);
+    border-radius: var(--r-hero);
+    padding: clamp(24px, 4vw, 48px);
+    display: grid;
+    gap: 10px;
+  }
+
+  .art {
+    display: grid;
+    place-items: center;
+    height: clamp(150px, 20vw, 240px);
+    margin-bottom: 12px;
+  }
+
+  .art :global(svg) {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .stage[data-kind="barbell"] .art :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .value {
+    font-size: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .unit {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    color: var(--lime);
+  }
+
+  /* Wide screens: the section pins and the drawings take turns in one big frame. */
+  @media (min-width: 960px) {
+    :global(html.js) .equipment[data-pinned] .layout {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      min-height: 100vh;
+      padding-block: 64px;
+    }
+
+    :global(html.js) .equipment[data-pinned] {
+      padding-block: 0;
+    }
+
+    :global(html.js) .equipment[data-pinned] .stages {
+      grid-template-columns: 1fr;
+      grid-template-areas: "stack";
+    }
+
+    :global(html.js) .equipment[data-pinned] .stage {
+      grid-area: stack;
+      min-height: min(640px, 80vh);
+      align-content: center;
+    }
+
+    :global(html.js) .equipment[data-pinned] .art {
+      height: clamp(260px, 38vh, 380px);
+    }
+
+    :global(html.js) .equipment[data-pinned] .stage[data-kind="barbell"] .art :global(svg) {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .stages {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
