@@ -1,0 +1,77 @@
+---
+import TextPage from "../../../layouts/TextPage.astro";
+import { CONTACT } from "../../../lib/content";
+---
+
+<TextPage
+  lang="en"
+  title="Privacy"
+  description="What Halto and its waitlist keep, what for, and how to export or delete all of it."
+  updated="Updated November 30, 2026."
+  alternate={{ pt: "/privacidade/", en: "/en/privacidade/" }}
+>
+  <p>
+    Halto is an app for logging workouts by talking. This page says plainly what the site, the
+    waitlist and the app keep about you. Questions or requests: <a href={`mailto:${CONTACT}`}
+      >{CONTACT}</a
+    >.
+  </p>
+
+  <h2>Waitlist</h2>
+  <ul>
+    <li>
+      <strong>What we keep:</strong> your email, the phone you picked (iPhone or Android), whether you
+      train with a personal trainer, the page language and where you came from (for example, an Instagram
+      link).
+    </li>
+    <li>
+      <strong>What for:</strong> confirming your email, telling you when Halto comes out and sending your
+      free month. Counting iPhone and Android helps decide what to build first.
+    </li>
+    <li>
+      <strong>Basis:</strong> your consent, given when you send the form. Leave the list whenever you want
+      with the link in any of our emails.
+    </li>
+    <li>
+      <strong>Who else sees it:</strong> only the service that sends our email (Resend, in the United
+      States). We don't sell or lend the list.
+    </li>
+  </ul>
+
+  <h2>The site</h2>
+  <p>
+    The site has no cookies, ads or third-party analytics. The server logs visits (IP address, page and
+    browser) for security and to count visits, and those logs are deleted over time.
+  </p>
+
+  <h2>The app</h2>
+  <ul>
+    <li><strong>Account:</strong> your email, or the identifier Apple sends when you sign in with Apple.</li>
+    <li>
+      <strong>Workouts:</strong> exercises, sets, weights, reps, cardio, routines, achievements and the body
+      weight you log. Workouts and body weight are health data, so they're used only to make the app work
+      for you.
+    </li>
+    <li>
+      <strong>Voice:</strong> the audio goes to transcription and is thrown away right away; no recording is
+      kept. We keep the text of what you said and what the app understood, so you can check and fix it.
+    </li>
+    <li>
+      <strong>Who processes your voice:</strong> OpenAI (United States) transcribes the audio and reads the
+      sentence. We use its API in a mode that doesn't keep the data to train models.
+    </li>
+    <li><strong>Where it lives:</strong> on our own server, rented from Hostinger.</li>
+  </ul>
+
+  <h2>Your rights</h2>
+  <p>
+    In the app, under Profile › Your data, you can download a copy of everything (a JSON file) and delete
+    your account. Deleting removes the account and every workout right away. For anything else under
+    Brazil's data protection law (LGPD), like fixing something or asking what we have about you, write to <a
+      href={`mailto:${CONTACT}`}>{CONTACT}</a
+    >.
+  </p>
+
+  <h2>Changes</h2>
+  <p>If this page changes in a way that matters, we'll email you first.</p>
+</TextPage>

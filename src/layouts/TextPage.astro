@@ -1,0 +1,74 @@
+---
+// Plain reading pages: legal text, support, and the waitlist confirmation pages.
+import Base from "./Base.astro";
+import { content, type Lang } from "../lib/content";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  updated?: string;
+  alternate?: { pt: string; en: string };
+}
+const { lang, title, description, updated, alternate } = Astro.props;
+const t = content[lang];
+---
+
+<Base t={t} title={`${title} · Halto`} description={description} alternate={alternate}>
+  <article class="wrap page">
+    <h1 class="display title">{title}</h1>
+    {updated && <p class="soft updated">{updated}</p>}
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(120px, 14vw, 180px);
+    padding-bottom: clamp(80px, 10vw, 140px);
+    max-width: 860px;
+  }
+
+  .title {
+    font-size: clamp(3.5rem, 9vw, 6.5rem);
+  }
+
+  .updated {
+    margin-top: 16px;
+  }
+
+  .prose {
+    margin-top: clamp(32px, 5vw, 56px);
+    max-width: 66ch;
+  }
+
+  .prose :global(h2) {
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1.5rem;
+    margin: 2.2em 0 0.5em;
+  }
+
+  .prose :global(p),
+  .prose :global(ul) {
+    margin: 0 0 1em;
+  }
+
+  .prose :global(ul) {
+    padding-left: 1.2em;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 0.4em;
+  }
+
+  .prose :global(a) {
+    color: var(--lime);
+  }
+
+  .prose :global(.cta) {
+    margin-top: 1.5em;
+  }
+</style>

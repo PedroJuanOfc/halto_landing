@@ -1,0 +1,52 @@
+---
+import TextPage from "../../../layouts/TextPage.astro";
+import { CONTACT } from "../../../lib/content";
+---
+
+<TextPage
+  lang="en"
+  title="Terms of use"
+  description="The rules for using Halto: account, subscription, free trial and cancelling."
+  updated="Updated November 30, 2026."
+  alternate={{ pt: "/termos/", en: "/en/termos/" }}
+>
+  <p>By using Halto you agree to these terms. They're short on purpose.</p>
+
+  <h2>What Halto is</h2>
+  <p>
+    An app to log strength and cardio workouts, by voice or by typing, and follow your progress. It isn't
+    medical advice and doesn't replace a fitness professional. Train within your limits.
+  </p>
+
+  <h2>Your account</h2>
+  <p>
+    You're responsible for access to your email or Apple account. You can delete your account at any time
+    in the app, and everything goes with it.
+  </p>
+
+  <h2>Subscription</h2>
+  <ul>
+    <li>Plans are R$ 19.90 a month or R$ 149.90 a year, billed by Apple.</li>
+    <li>The first 14 days are free. If you don't cancel before then, the subscription starts.</li>
+    <li>
+      It renews automatically. Cancel in your iPhone's Settings, under Subscriptions, at least 24 hours
+      before it renews.
+    </li>
+    <li>Refunds follow Apple's rules.</li>
+  </ul>
+
+  <h2>Fair use</h2>
+  <p>
+    Don't use Halto for anything illegal or try to disrupt the service for other people. We may suspend
+    accounts that do.
+  </p>
+
+  <h2>The service</h2>
+  <p>
+    We do our best to keep the app running and your data safe, but it can have bugs or go down. If Halto
+    ever shuts down, we'll tell you ahead of time and you'll be able to export your data.
+  </p>
+
+  <h2>Law and contact</h2>
+  <p>These terms follow Brazilian law. Questions: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+</TextPage>
