@@ -17,7 +17,7 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
       <h2 id="proof-title" class="h2">{p.title}</h2>
       <p class="lede soft">{p.body}</p>
     </div>
-    <ul class="shots" role="list">
+    <ul class="shots" role="list" data-shots>
       {
         screens.map((s) => (
           <li class="shot">
@@ -31,6 +31,15 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
         ))
       }
     </ul>
+    <div class="dots" data-dots>
+      {
+        screens.map((s, i) => (
+          <button type="button" aria-label={`${i + 1} / ${screens.length}`} aria-current={i === 0 ? "true" : undefined}>
+            <span />
+          </button>
+        ))
+      }
+    </div>
 
     <div class="voice">
       <p class="display voice-number">{p.voiceNumber}</p>
@@ -41,6 +50,43 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
     </div>
   </div>
 </section>
+
+<script>
+  // Phones: the screens scroll sideways. The dots say where you are (and jump), and the row
+  // nudges once when it first comes into view, to show there's more to the side.
+  const row = document.querySelector<HTMLElement>("[data-shots]");
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-dots] button"));
+  if (row && dots.length) {
+    const cards = Array.from(row.children) as HTMLElement[];
+    const active = () => {
+      const left = row.scrollLeft;
+      let best = 0;
+      cards.forEach((c, i) => {
+        if (Math.abs(c.offsetLeft - row.offsetLeft - left) < Math.abs(cards[best].offsetLeft - row.offsetLeft - left)) best = i;
+      });
+      return row.scrollLeft + row.clientWidth >= row.scrollWidth - 4 ? cards.length - 1 : best;
+    };
+    const update = () => {
+      const i = active();
+      dots.forEach((d, j) => (j === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
+    };
+    row.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    dots.forEach((d, i) =>
+      d.addEventListener("click", () => {
+        const pad = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
+        row.scrollTo({ left: cards[i].offsetLeft - row.offsetLeft - pad, behavior: "smooth" });
+      }),
+    );
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting || row.scrollWidth <= row.clientWidth) return;
+        observer.disconnect();
+        row.classList.add("nudge");
+      },
+      { threshold: 0.6 },
+    ).observe(row);
+  }
+</script>
 
 <style>
   .head {
@@ -96,6 +142,47 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
     max-width: 26ch;
   }
 
+  .dots {
+    display: none;
+  }
+
+  .dots button {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .dots button span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--raised-high);
+    transition:
+      background-color 200ms var(--ease-out),
+      width 200ms var(--ease-out);
+  }
+
+  .dots button[aria-current="true"] span {
+    width: 22px;
+    border-radius: 999px;
+    background: var(--lime);
+  }
+
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: none;
+    }
+    40% {
+      transform: translateX(-56px);
+    }
+  }
+
   .voice {
     margin-top: clamp(72px, 10vw, 140px);
     display: grid;
@@ -127,13 +214,31 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
       grid-template-columns: 1fr;
     }
 
+    /* Each screen takes most of the width and the next one peeks in at the edge. */
     .shots {
-      grid-template-columns: repeat(4, minmax(220px, 1fr));
+      grid-template-columns: repeat(4, min(72vw, 300px));
       overflow-x: auto;
       scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
       margin-inline: calc(var(--gutter) * -1);
       padding-inline: var(--gutter);
       padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .shots::-webkit-scrollbar {
+      display: none;
+    }
+
+    .shots.nudge > :global(li) {
+      animation: nudge 1.1s var(--ease-out) 0.2s;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 16px;
     }
 
     .shot {
