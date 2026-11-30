@@ -1,0 +1,84 @@
+---
+import TextPage from "../../layouts/TextPage.astro";
+import { CONTACT } from "../../lib/content";
+---
+
+<TextPage
+  lang="pt"
+  title="Privacidade"
+  description="O que o Halto e a lista de espera guardam, para quê, e como você exporta ou apaga tudo."
+  updated="Atualizada em 30 de novembro de 2026."
+  alternate={{ pt: "/privacidade/", en: "/en/privacidade/" }}
+>
+  <p>
+    O Halto é um app para registrar treino falando. Esta página explica, sem rodeio, o que o
+    site, a lista de espera e o app guardam sobre você. Dúvidas ou pedidos: <a
+      href={`mailto:${CONTACT}`}>{CONTACT}</a
+    >.
+  </p>
+
+  <h2>Lista de espera</h2>
+  <ul>
+    <li>
+      <strong>O que guardamos:</strong> seu e-mail, o celular que você marcou (iPhone ou Android),
+      se treina com personal trainer, o idioma da página e de onde você veio (por exemplo, um link do
+      Instagram).
+    </li>
+    <li>
+      <strong>Para quê:</strong> confirmar seu e-mail, avisar quando o Halto sair e mandar o seu mês
+      grátis. Contar quantas pessoas usam iPhone ou Android ajuda a decidir o que fazer primeiro.
+    </li>
+    <li>
+      <strong>Base:</strong> o seu consentimento, dado ao enviar o formulário. Você sai da lista
+      quando quiser pelo link em qualquer e-mail nosso.
+    </li>
+    <li>
+      <strong>Quem mais vê:</strong> ninguém, a não ser quem envia o e-mail por nós (Resend, nos
+      Estados Unidos). Não vendemos nem emprestamos a lista.
+    </li>
+  </ul>
+
+  <h2>O site</h2>
+  <p>
+    O site não usa cookies, anúncios nem ferramentas de análise de terceiros. O servidor registra
+    os acessos (endereço IP, página e navegador) para segurança e para contar visitas, e esses
+    registros são apagados com o tempo.
+  </p>
+
+  <h2>O app</h2>
+  <ul>
+    <li>
+      <strong>Conta:</strong> seu e-mail, ou o identificador que a Apple manda quando você entra com
+      a Apple.
+    </li>
+    <li>
+      <strong>Treinos:</strong> exercícios, séries, cargas, repetições, cardio, rotinas, conquistas
+      e o peso corporal que você registrar. Treino e peso são dados de saúde, e por isso só servem
+      para o app funcionar para você.
+    </li>
+    <li>
+      <strong>Voz:</strong> o áudio vai para a transcrição e é descartado na hora; nenhuma gravação
+      fica guardada. Guardamos o texto do que você disse e o que o app entendeu, para você conferir e
+      corrigir.
+    </li>
+    <li>
+      <strong>Quem processa a voz:</strong> a OpenAI (Estados Unidos) transcreve o áudio e interpreta
+      a frase. Usamos a API em modo que não guarda os dados para treinar modelos.
+    </li>
+    <li>
+      <strong>Onde fica:</strong> num servidor nosso, alugado da Hostinger.
+    </li>
+  </ul>
+
+  <h2>Seus direitos</h2>
+  <p>
+    No app, em Perfil › Seus dados, você baixa uma cópia de tudo (um arquivo JSON) e exclui a conta.
+    A exclusão apaga a conta e todos os treinos na hora. Para qualquer outro pedido da Lei Geral de
+    Proteção de Dados (LGPD), como corrigir algo ou saber o que temos sobre você, escreva para <a
+      href={`mailto:${CONTACT}`}>{CONTACT}</a
+    >.
+  </p>
+
+  <h2>Mudanças</h2>
+  <p>Se esta página mudar de um jeito que importe, avisamos por e-mail antes.</p>
+</TextPage>

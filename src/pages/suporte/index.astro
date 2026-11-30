@@ -1,0 +1,38 @@
+---
+import TextPage from "../../layouts/TextPage.astro";
+import { CONTACT, content } from "../../lib/content";
+const faq = content.pt.faq.items;
+---
+
+<TextPage
+  lang="pt"
+  title="Suporte"
+  description="Ajuda com o Halto: contato, exportar e apagar seus dados, assinatura."
+  alternate={{ pt: "/suporte/", en: "/en/suporte/" }}
+>
+  <p>
+    Escreva para <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+  </p>
+
+  <h2>Exportar ou apagar seus dados</h2>
+  <p>No app: Perfil › Seus dados › Exportar meus dados, ou Excluir conta.</p>
+
+  <h2>Cancelar a assinatura</h2>
+  <p>
+    Nos Ajustes do iPhone: toque no seu nome › Assinaturas › Halto › Cancelar assinatura. Ou abra <a
+      href="https://apps.apple.com/account/subscriptions">apps.apple.com/account/subscriptions</a
+    >.
+  </p>
+
+  <h2>Perguntas</h2>
+  {
+    faq.map((item) => (
+      <>
+        <p>
+          <strong>{item.q}</strong>
+        </p>
+        <p>{item.a}</p>
+      </>
+    ))
+  }
+</TextPage>
