@@ -1,0 +1,90 @@
+---
+import type { Content } from "../lib/content";
+import Logo from "./Logo.astro";
+
+interface Props {
+  t: Content;
+}
+const { t } = Astro.props;
+const prefix = t.lang === "en" ? "/en" : "";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="who">
+      <Logo size={40} />
+      <p class="display tag">{t.footer.tagline}</p>
+    </div>
+    <ul class="links" role="list">
+      <li><a href={`${prefix}/bastidores/`}>{t.footer.story}</a></li>
+      <li><a href={`${prefix}/privacidade/`}>{t.footer.privacy}</a></li>
+      <li><a href={`${prefix}/termos/`}>{t.footer.terms}</a></li>
+      <li><a href={`${prefix}/suporte/`}>{t.footer.support}</a></li>
+    </ul>
+    <ul class="links" role="list">
+      <li><a href="https://www.instagram.com/usehalto/" rel="me noopener">Instagram @usehalto</a></li>
+      <li><a href="https://www.tiktok.com/@usehalto" rel="me noopener">TikTok @usehalto</a></li>
+      <li><a href={t.footer.langSwitch.href} hreflang={t.lang === "en" ? "pt-BR" : "en"}>{t.footer.langSwitch.label}</a></li>
+    </ul>
+  </div>
+  <div class="wrap legal soft">© {year} Halto</div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--raised-high);
+    padding-block: 56px 32px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 32px;
+  }
+
+  .who {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tag {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+
+  .links a {
+    display: inline-block;
+    padding: 8px 0;
+    color: var(--soft);
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    color: var(--cream);
+  }
+
+  .legal {
+    margin-top: 40px;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .who {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

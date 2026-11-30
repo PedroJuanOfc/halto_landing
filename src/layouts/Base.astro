@@ -1,0 +1,62 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/global.css";
+import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import type { Content } from "../lib/content";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  t: Content;
+  title?: string;
+  description?: string;
+  alternate?: { pt: string; en: string };
+}
+
+const { t, title = t.meta.title, description = t.meta.description, alternate } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      alternate && (
+        <>
+          <link rel="alternate" hreflang="pt-BR" href={new URL(alternate.pt, Astro.site)} />
+          <link rel="alternate" hreflang="en" href={new URL(alternate.en, Astro.site)} />
+          <link rel="alternate" hreflang="x-default" href={new URL(alternate.pt, Astro.site)} />
+        </>
+      )
+    }
+    <meta name="theme-color" content="#03301A" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Halto" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={t.lang === "en" ? "en_US" : "pt_BR"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.nav.skip}</a>
+    <Header t={t} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer t={t} />
+  </body>
+</html>
