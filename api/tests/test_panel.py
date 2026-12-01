@@ -211,6 +211,7 @@ def test_sources():
             log_line(at(10), ip="1.1.1.3", ua=BROWSER + " LinkedInApp"),
             log_line(at(10), ip="1.1.1.4", referer="https://l.instagram.com/"),
             log_line(at(10), ip="1.1.1.5", path="/?utm_source=Newsletter"),
+            log_line(at(10), ip="1.1.1.10", path="/?utm_source=LINKEDIN"),
             log_line(at(10), ip="1.1.1.6", referer="https://www.google.com.br/"),
             log_line(at(10), ip="1.1.1.7"),
             log_line(at(10), ip="1.1.1.8", referer="https://example.org/post"),
@@ -220,7 +221,7 @@ def test_sources():
         ]
     )
     assert stats.sources[1] == {
-        "LinkedIn": 3,
+        "LinkedIn": 4,
         "Instagram": 1,
         "newsletter": 1,
         "Google": 1,
