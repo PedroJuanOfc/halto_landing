@@ -10,18 +10,21 @@ const { t } = Astro.props;
 
 <section class="section join" id="lista" aria-labelledby="join-title">
   <div class="wrap grid">
-    <div class="form-side">
-      <h2 id="join-title" class="h2 big">{t.waitlist.title}</h2>
+    <div class="form-side surface" data-reveal="scale">
+      <div class="panel-glow" aria-hidden="true"></div>
+      <h2 id="join-title" class="h2 big" data-split>{t.waitlist.title}</h2>
       <p class="lede">{t.waitlist.body}</p>
       <WaitlistForm t={t} id="join-form" variant="full" source="footer" />
     </div>
-    <div class="faq">
+    <div class="faq" data-reveal>
       <h2 class="faq-title">{t.faq.title}</h2>
       {
         t.faq.items.map((item) => (
-          <details>
+          <details data-faq>
             <summary>{item.q}</summary>
-            <p class="soft">{item.a}</p>
+            <div class="answer">
+              <p class="soft">{item.a}</p>
+            </div>
           </details>
         ))
       }
@@ -29,9 +32,38 @@ const { t } = Astro.props;
   </div>
 </section>
 
+<script>
+  // Answers open and close with their height animated; without JS (or with reduced motion)
+  // <details> works as usual.
+  import { gsap } from "gsap";
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll<HTMLDetailsElement>("[data-faq]").forEach((d) => {
+      const summary = d.querySelector("summary")!;
+      const answer = d.querySelector<HTMLElement>(".answer")!;
+      summary.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (d.open) {
+          d.classList.remove("is-open");
+          gsap.to(answer, { height: 0, opacity: 0, duration: 0.35, ease: "power3.inOut", onComplete: () => (d.open = false) });
+        } else {
+          d.open = true;
+          d.classList.add("is-open");
+          gsap.fromTo(answer, { height: 0, opacity: 0 }, { height: "auto", opacity: 1, duration: 0.45, ease: "expo.out" });
+        }
+      });
+    });
+  }
+</script>
+
 <style>
   .join {
-    background: var(--forest);
+    background: linear-gradient(
+      to bottom,
+      var(--ground),
+      var(--forest) 180px,
+      var(--forest) calc(100% - 180px),
+      var(--ground)
+    );
   }
 
   .grid {
@@ -44,6 +76,19 @@ const { t } = Astro.props;
   .form-side {
     display: grid;
     gap: 24px;
+    padding: clamp(28px, 4vw, 56px);
+    border-radius: 32px;
+    overflow: hidden;
+  }
+
+  .panel-glow {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    top: -260px;
+    right: -180px;
+    background: radial-gradient(closest-side, rgb(204 252 79 / 0.14), transparent);
+    pointer-events: none;
   }
 
   .big {
@@ -81,20 +126,43 @@ const { t } = Astro.props;
     display: none;
   }
 
+  summary {
+    transition: color 200ms var(--ease-weight);
+  }
+
+  summary:hover {
+    color: var(--lime);
+  }
+
   summary::after {
     content: "+";
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--hairline-strong);
     color: var(--lime);
-    font-weight: 900;
-    font-size: 1.5rem;
+    font-weight: 700;
+    font-size: 1.25rem;
     line-height: 1;
-    transition: transform 200ms var(--ease-out);
+    transition:
+      transform 350ms var(--ease-weight),
+      background-color 350ms var(--ease-weight);
   }
 
-  details[open] summary::after {
+  details[open] summary::after,
+  details.is-open summary::after {
     transform: rotate(45deg);
+    background: rgb(204 252 79 / 0.1);
   }
 
-  details p {
+  .answer {
+    overflow: hidden;
+  }
+
+  .answer p {
     padding: 0 0 20px;
     max-width: 52ch;
   }
