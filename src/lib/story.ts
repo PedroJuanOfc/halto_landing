@@ -27,7 +27,7 @@ const pt: Story = {
   },
   kicker: "Bastidores",
   title: "Dois dias, 300 commits.",
-  lede: "O Halto saiu de uma conversa num sábado à noite e, até a noite de segunda, virou um app no iPhone com servidor, voz, recordes e um teste cego de voz. Esta é a linha do tempo, tirada do histórico do repositório.",
+  lede: "O Halto começou como solução para um problema meu: registrar o treino sem parar para digitar. A ideia vinha comigo fazia um tempo. Quando decidi tirar do papel e abrir para mais gente, ela virou, em dois dias, um app no iPhone com servidor, voz, recordes e um teste cego de voz. Esta é a linha do tempo, tirada do histórico do repositório.",
   stats: [
     { value: "300", label: "commits entre 29 e 30 de novembro" },
     { value: "433", label: "testes automáticos (347 no servidor, 86 no app)" },
@@ -37,10 +37,10 @@ const pt: Story = {
   timelineTitle: "Linha do tempo",
   timeline: [
     {
-      day: "28 nov",
-      time: "noite",
+      day: "Antes",
+      time: "",
       title: "O problema",
-      body: "Larguei dois apps de treino porque cansava de digitar carga e repetição no meio da série. A ideia: falar a série e pronto.",
+      body: "Eu queria registrar o treino sem digitar tudo à mão no meio da série. A ideia de falar a série ficou comigo por um tempo antes de virar código.",
     },
     { day: "29 nov", time: "00:02", title: "Primeiro commit", body: "O plano escrito: o que entra, o que fica para depois e por quê." },
     {
@@ -90,7 +90,7 @@ const pt: Story = {
       day: "30 nov",
       time: "19:09",
       title: "Teste cego de voz",
-      body: "80 gravações feitas no próprio app, com música alta, ofegante, em quilos e em libras. 56 para ajustar, 24 guardadas para a nota final: 24 de 24.",
+      body: "80 gravações feitas no próprio app, com casos como música alta, fôlego curto, libras e inglês. 56 para ajustar, 24 guardadas para a nota final: 24 de 24.",
     },
     { day: "30 nov", time: "20:14", title: "usehalto.com no ar", body: "Este site, servido do mesmo servidor do app." },
   ],
@@ -102,11 +102,11 @@ const pt: Story = {
     },
     {
       title: "Tirar o Telegram",
-      body: "O bot era rápido de fazer e provou a ideia, mas pedia dois apps abertos na academia. Segurar um botão dentro do próprio app ganhou.",
+      body: "O bot foi rápido de fazer e provou a ideia. Quando o app passou a registrar por voz sozinho, parei de usar o bot, e ele saiu.",
     },
     {
       title: "Um desenho em vez de uma tabela",
-      body: "Ver as anilhas na barra responde a pergunta que todo mundo faz antes da série: o que eu coloco aqui? A tabela só dizia o número.",
+      body: "Ver as anilhas na barra responde a pergunta de antes da série: o que eu coloco aqui? A tabela só dizia o número.",
     },
   ],
   beforeAfter: {
@@ -117,7 +117,7 @@ const pt: Story = {
   },
   howTitle: "Como foi feito",
   how: [
-    "Uma pessoa, com o Claude Code (a IA da Anthropic) escrevendo código junto. Eu decidia o produto, revisava cada mudança e testava no meu treino.",
+    "Uma pessoa, com o Claude Code (a IA da Anthropic) escrevendo código junto. Eu decidia o produto, revisava cada mudança e testava no meu iPhone.",
     "Servidor em Python (FastAPI e Postgres) num VPS próprio, app em SwiftUI, voz pela OpenAI. Cada mudança num branch, com testes antes de entrar.",
     "Sem planilha de métricas antes de construir: o que travava o registro do treino passava na frente de qualquer funcionalidade nova.",
   ],
@@ -132,7 +132,7 @@ const en: Story = {
   },
   kicker: "Behind the build",
   title: "Two days, 300 commits.",
-  lede: "Halto went from a Saturday-night conversation to an iPhone app, with a server, voice logging, records and a blind voice test, by Monday night. This is the timeline, taken from the repository's history.",
+  lede: "Halto started as a fix for a problem of mine: logging workouts without stopping to type. The idea had been with me for a while. When I decided to build it and open it to more people, it became, in two days, an iPhone app with a server, voice logging, records and a blind voice test. This is the timeline, taken from the repository's history.",
   stats: [
     { value: "300", label: "commits on November 29 and 30" },
     { value: "433", label: "automated tests (347 on the server, 86 in the app)" },
@@ -142,10 +142,10 @@ const en: Story = {
   timelineTitle: "Timeline",
   timeline: [
     {
-      day: "Nov 28",
-      time: "night",
+      day: "Before",
+      time: "",
       title: "The problem",
-      body: "I'd quit two workout apps because I was tired of typing weight and reps mid-set. The idea: say the set and be done.",
+      body: "I wanted to log my workouts without typing everything by hand mid-set. The idea of saying the set stayed with me for a while before it became code.",
     },
     { day: "Nov 29", time: "00:02", title: "First commit", body: "The written plan: what's in, what waits, and why." },
     {
@@ -195,7 +195,7 @@ const en: Story = {
       day: "Nov 30",
       time: "19:09",
       title: "Blind voice test",
-      body: "80 recordings made in the app itself, with loud music, out of breath, in kilos and in pounds. 56 for tuning, 24 kept for the final score: 24 of 24.",
+      body: "80 recordings made in the app itself, with cases like loud music, short breath, pounds and English. 56 for tuning, 24 kept for the final score: 24 of 24.",
     },
     { day: "Nov 30", time: "20:14", title: "usehalto.com goes live", body: "This site, served from the same server as the app." },
   ],
@@ -207,11 +207,11 @@ const en: Story = {
     },
     {
       title: "Drop Telegram",
-      body: "The bot was quick to build and proved the idea, but it meant two apps open at the gym. Holding a button inside the app won.",
+      body: "The bot was quick to build and proved the idea. Once the app could log by voice on its own, I stopped using the bot, and it went.",
     },
     {
       title: "A drawing instead of a table",
-      body: "Seeing the plates on the bar answers the question everyone asks before a set: what do I load? The table only gave the number.",
+      body: "Seeing the plates on the bar answers the question before a set: what do I load? The table only gave the number.",
     },
   ],
   beforeAfter: {
@@ -222,7 +222,7 @@ const en: Story = {
   },
   howTitle: "How it was made",
   how: [
-    "One person, with Claude Code (Anthropic's AI) writing code alongside. I decided the product, reviewed every change and tested it in my own workouts.",
+    "One person, with Claude Code (Anthropic's AI) writing code alongside. I decided the product, reviewed every change and tested it on my iPhone.",
     "A Python server (FastAPI and Postgres) on our own VPS, a SwiftUI app, voice through OpenAI. Every change on a branch, with tests before it lands.",
     "No metrics spreadsheet before building: whatever got in the way of logging a workout jumped ahead of any new feature.",
   ],

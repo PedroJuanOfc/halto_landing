@@ -16,15 +16,17 @@ const home = t.path;
   <article>
     <header class="wrap intro">
       <p class="kicker">{s.kicker}</p>
-      <h1 class="display title">{s.title}</h1>
-      <p class="lede">{s.lede}</p>
+      <h1 class="display title" data-split data-split-now>{s.title}</h1>
+      <p class="lede" data-reveal>{s.lede}</p>
     </header>
 
     <section class="wrap stats" aria-label={s.kicker}>
       {
         s.stats.map((st) => (
-          <p class="stat">
-            <span class="display value">{st.value}</span>
+          <p class="stat" data-reveal>
+            <span class="display value" data-countup={st.value.replace(/\D/g, "")}>
+              {st.value}
+            </span>
             <span class="label soft">{st.label}</span>
           </p>
         ))
@@ -32,11 +34,14 @@ const home = t.path;
     </section>
 
     <section class="wrap timeline" aria-labelledby="timeline-title">
-      <h2 id="timeline-title" class="h2">{s.timelineTitle}</h2>
+      <h2 id="timeline-title" class="h2" data-split>{s.timelineTitle}</h2>
+      <div class="rail" data-timeline>
+      <span class="progress" aria-hidden="true" data-progress />
       <ol role="list">
         {
           s.timeline.map((item) => (
-            <li>
+            <li data-reveal>
+              <span class="node" aria-hidden="true" />
               <p class="when display">
                 <span class="day">{item.day}</span>
                 <span class="time">{item.time}</span>
@@ -49,14 +54,15 @@ const home = t.path;
           ))
         }
       </ol>
+      </div>
     </section>
 
     <section class="wrap decisions" aria-labelledby="decisions-title">
-      <h2 id="decisions-title" class="h2">{s.decisionsTitle}</h2>
+      <h2 id="decisions-title" class="h2" data-split>{s.decisionsTitle}</h2>
       <div class="cols">
         {
           s.decisions.map((d) => (
-            <div>
+            <div data-reveal>
               <h3>{d.title}</h3>
               <p class="soft">{d.body}</p>
             </div>
@@ -67,28 +73,43 @@ const home = t.path;
 
     <section class="wrap compare" aria-labelledby="compare-title">
       <div class="compare-copy">
-        <h2 id="compare-title" class="h2">{s.beforeAfter.title}</h2>
+        <h2 id="compare-title" class="h2" data-split>{s.beforeAfter.title}</h2>
         <p class="soft">{s.beforeAfter.body}</p>
       </div>
-      <figure>
+      <figure data-parallax="24" data-reveal="scale">
         <div class="frame"><img src="/screens/antes-treinar.webp" alt="" width="376" height="807" loading="lazy" /></div>
         <figcaption class="soft">{s.beforeAfter.before}</figcaption>
       </figure>
-      <figure>
+      <figure data-parallax="52" data-reveal="scale">
         <div class="frame"><img src="/screens/treinar-proximo.webp" alt="" width="603" height="1311" loading="lazy" /></div>
         <figcaption>{s.beforeAfter.after}</figcaption>
       </figure>
     </section>
 
     <section class="wrap how" aria-labelledby="how-title">
-      <h2 id="how-title" class="h2">{s.howTitle}</h2>
-      <div class="how-body">
+      <h2 id="how-title" class="h2" data-split>{s.howTitle}</h2>
+      <div class="how-body" data-reveal>
         {s.how.map((p) => <p>{p}</p>)}
         <p><a class="btn btn-primary" href={`${home}#lista`}>{s.cta}</a></p>
       </div>
     </section>
   </article>
 </Base>
+
+<script>
+  // The timeline's line fills as you read down it.
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+  const line = document.querySelector<HTMLElement>("[data-progress]");
+  if (line && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.fromTo(
+      line,
+      { scaleY: 0 },
+      { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-timeline]", start: "top 70%", end: "bottom 70%", scrub: 0.4 } },
+    );
+  }
+</script>
 
 <style>
   .intro {
@@ -144,18 +165,54 @@ const home = t.path;
     margin-top: clamp(96px, 12vw, 180px);
   }
 
+  .rail {
+    position: relative;
+    margin-top: clamp(32px, 5vw, 56px);
+  }
+
   .timeline ol {
     list-style: none;
-    margin: clamp(32px, 5vw, 56px) 0 0;
-    padding: 0;
+    margin: 0;
+    padding: 0 0 0 28px;
+  }
+
+  /* A rail down the left, with a lime line that fills as you scroll. */
+  .rail::before,
+  .progress {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--raised-high);
+  }
+
+  .progress {
+    background: linear-gradient(var(--lime), var(--plate-light));
+    transform-origin: top;
+    box-shadow: 0 0 12px rgb(204 252 79 / 0.4);
   }
 
   .timeline li {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(120px, 0.35fr) minmax(0, 1fr);
     gap: 24px;
     padding: 24px 0;
     border-top: 1px solid var(--raised-high);
+  }
+
+  .node {
+    position: absolute;
+    left: -28px;
+    top: 34px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ground);
+    border: 2px solid var(--lime);
   }
 
   .when {
@@ -193,8 +250,11 @@ const home = t.path;
     display: grid;
     gap: 10px;
     align-content: start;
-    padding-top: 20px;
+    padding: 28px;
+    border-radius: var(--r-card);
+    border: 1px solid var(--hairline);
     border-top: 2px solid var(--lime);
+    background: linear-gradient(180deg, rgb(204 252 79 / 0.06), transparent 50%);
   }
 
   .compare {
