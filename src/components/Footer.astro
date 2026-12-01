@@ -17,10 +17,7 @@ const year = new Date().getFullYear();
       <p class="display tag">{t.footer.tagline}</p>
     </div>
     <ul class="links" role="list">
-      <li><a href={`${prefix}/bastidores/`}>{t.footer.story}</a></li>
       <li><a href={`${prefix}/privacidade/`}>{t.footer.privacy}</a></li>
-      <li><a href={`${prefix}/termos/`}>{t.footer.terms}</a></li>
-      <li><a href={`${prefix}/suporte/`}>{t.footer.support}</a></li>
     </ul>
     <ul class="links" role="list">
       <li><a href="https://www.instagram.com/usehalto/" rel="me noopener">Instagram @usehalto</a></li>
@@ -67,6 +64,14 @@ const year = new Date().getFullYear();
     padding: 8px 0;
     color: var(--soft);
     text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 85% / 0% 1px;
+    transition:
+      background-size 300ms var(--ease-weight),
+      color 200ms var(--ease-weight);
+  }
+
+  .links a:hover {
+    background-size: 100% 1px;
   }
 
   .links a:hover {
