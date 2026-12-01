@@ -39,8 +39,9 @@ for (const form of document.querySelectorAll<HTMLFormElement>("form[data-waitlis
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      const body = (await res.json().catch(() => ({}))) as { confirm_email?: boolean };
       form.dataset.state = "done";
-      status.textContent = form.dataset.msgDone ?? "";
+      status.textContent = (body.confirm_email ? form.dataset.msgDone : form.dataset.msgDoneNoEmail) ?? "";
       form.reset();
     } catch {
       form.dataset.state = "failed";
