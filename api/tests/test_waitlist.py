@@ -89,7 +89,7 @@ async def test_sign_up_stores_and_sends_confirmation(client, engine, mailer):
         },
     )
     assert r.status_code == 202
-    assert r.json() == {"ok": True}
+    assert r.json() == {"ok": True, "confirm_email": True}
     [row] = await rows(engine)
     assert row.email == "pedro@example.com"
     assert row.platform == "ios"
@@ -201,6 +201,7 @@ async def test_no_email_without_a_provider(engine):
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
         r = await c.post("/api/waitlist", json={"email": "f@example.com"})
     assert r.status_code == 202
+    assert r.json() == {"ok": True, "confirm_email": False}
     assert quiet.sent == []
     [row] = await rows(engine)
     assert row.confirmation_sent_at is None
