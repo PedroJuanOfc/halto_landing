@@ -35,6 +35,14 @@ services:
       # Unset: sign-ups are stored unconfirmed and nothing is emailed.
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-Halto <oi@usehalto.com>}
+      # Owner's panel at /painel. Unset hash: the panel answers 404 (see infra/README.md).
+      PANEL_USER: ${PANEL_USER:-halto}
+      PANEL_PASSWORD_HASH: ${PANEL_PASSWORD_HASH:-}
+      ACCESS_LOG_DIR: /logs
+    # The public Caddy writes usehalto.com's access log here (formwise/infra); read-only, for
+    # the panel's visit counts. Only this log lives there, not Caddy's certificates.
+    volumes:
+      - /var/log/halto:/logs:ro
     depends_on:
       postgres:
         condition: service_healthy

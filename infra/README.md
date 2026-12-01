@@ -41,3 +41,22 @@ ssh formwise 'cd /opt/halto_landing/infra && docker compose up -d api && docker 
 ssh formwise 'cd /opt/halto_landing/infra && docker compose exec api halto-waitlist stats'
 ssh formwise 'cd /opt/halto_landing/infra && docker compose exec api halto-waitlist export' > waitlist.csv
 ```
+
+## Owner's panel (usehalto.com/painel)
+
+One page with the waitlist (everyone, confirmed or not, plus a CSV) and site visits counted
+from the public Caddy's access log, behind HTTP basic auth. formwise's Caddy routes `/painel`
+here and writes the log to `/var/log/halto` on the host, which the `api` container mounts
+read-only. The panel is off (404) until a password hash is set.
+
+Set or change the password (the owner types it; it never shows and only its hash is stored):
+
+```bash
+read -rs "P?Panel password (12+ characters): "; echo
+H=$(printf '%s' "$P" | (cd api && uv run halto-waitlist hash-password)); unset P
+ssh formwise "cd /opt/halto_landing/infra && sed -i '/^PANEL_PASSWORD_HASH=/d' .env && echo 'PANEL_PASSWORD_HASH=$H' >> .env && chmod 600 .env && docker compose up -d api"
+unset H
+```
+
+The user name is `halto` (`PANEL_USER` in `.env` changes it). Ten wrong passwords from one IP
+lock it out for 15 minutes. Visits from any IP that opened the panel don't count.
