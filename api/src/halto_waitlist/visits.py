@@ -55,6 +55,8 @@ USER_AGENT_SOURCES = (
     ("musical_ly", "TikTok"),
 )
 DIRECT = "Direto"
+# utm_source=linkedin and a linkedin.com referrer count as the same source.
+KNOWN_NAMES = {name.lower(): name for _, name in REFERRER_SOURCES + USER_AGENT_SOURCES}
 
 
 @dataclass(frozen=True)
@@ -138,7 +140,8 @@ def is_visit(hit: Hit) -> bool:
 def source_of(hit: Hit) -> str | None:
     """Where a visit came from, or None when it's a click inside the site."""
     if hit.utm_source:
-        return hit.utm_source.strip().lower()[:32] or DIRECT
+        utm = hit.utm_source.strip().lower()[:32]
+        return KNOWN_NAMES.get(utm, utm) or DIRECT
     host = urlsplit(hit.referrer).hostname or ""
     if host in OWN_HOSTS:
         return None
