@@ -14,7 +14,7 @@ from typing import Literal
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -34,12 +34,18 @@ class SignUp(BaseModel):
     email: str = Field(max_length=254)
     platform: Literal["ios", "android"] | None = None
     has_trainer: bool | None = None
-    locale: Literal["pt", "en"] = "pt"
+    # "pt" or "en"; region tags like "pt-BR" or "en-US" are accepted and shortened.
+    locale: str = Field(default="pt", max_length=16)
     source: str | None = Field(default=None, max_length=32)
     utm_source: str | None = Field(default=None, max_length=64)
     utm_campaign: str | None = Field(default=None, max_length=64)
     # Honeypot: hidden from people, filled in by bots.
     website: str | None = None
+
+    @field_validator("locale")
+    @classmethod
+    def short_locale(cls, value: str) -> str:
+        return "en" if value.lower().startswith("en") else "pt"
 
 
 class RateLimiter:
