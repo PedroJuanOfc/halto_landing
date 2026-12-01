@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from .config import Settings, get_settings
 from .db import CONSENT_VERSION, create_tables, make_engine, now, signups
 from .mail import Mailer, NullMailer, ResendMailer, confirmation_message, link, verify
+from .panel import panel_router
 
 log = logging.getLogger(__name__)
 
@@ -200,6 +201,8 @@ def create_app(
                 .values(unsubscribed_at=now())
             )
         return RedirectResponse(landing(row.locale, "saiu"), status_code=303)
+
+    app.include_router(panel_router(settings, engine, client_ip))
 
     @app.get("/api/health")
     async def health():

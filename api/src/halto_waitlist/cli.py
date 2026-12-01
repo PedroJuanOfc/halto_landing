@@ -4,11 +4,13 @@ halto-waitlist stats
 halto-waitlist export > list.csv
 halto-waitlist send-pending
 halto-waitlist resend someone@example.com   # the confirmation email again, to one sign-up
+halto-waitlist hash-password   # reads a password (hidden, or from stdin), prints its hash
 """
 
 import argparse
 import asyncio
 import csv
+import getpass
 import sys
 
 from sqlalchemy import func, select, update
@@ -16,6 +18,7 @@ from sqlalchemy import func, select, update
 from .config import get_settings
 from .db import create_tables, make_engine, now, signups
 from .mail import ResendMailer, confirmation_message, link
+from .panel import hash_password
 
 active = signups.c.unsubscribed_at.is_(None)
 
@@ -128,11 +131,31 @@ async def resend(email: str) -> None:
     print("Sent.")
 
 
+def hash_password_command() -> None:
+    """For PANEL_PASSWORD_HASH. Piped input is read as is, so a script can pass it along."""
+    if sys.stdin.isatty():
+        password = getpass.getpass("Panel password: ")
+        if password != getpass.getpass("Again: "):
+            print("The passwords don't match.", file=sys.stderr)
+            raise SystemExit(1)
+    else:
+        password = sys.stdin.read().rstrip("\n")
+    if len(password) < 12:
+        print("Use at least 12 characters.", file=sys.stderr)
+        raise SystemExit(1)
+    print(hash_password(password))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="halto-waitlist")
-    parser.add_argument("command", choices=["stats", "export", "send-pending", "resend"])
+    parser.add_argument(
+        "command", choices=["stats", "export", "send-pending", "resend", "hash-password"]
+    )
     parser.add_argument("email", nargs="?")
     args = parser.parse_args()
+    if args.command == "hash-password":
+        hash_password_command()
+        return
     if args.command == "resend":
         if not args.email:
             parser.error("resend needs an email")

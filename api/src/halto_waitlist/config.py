@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     # Sign-ups per IP per hour before answering 429.
     rate_limit_per_hour: int = 10
     log_level: str = "INFO"
+    # Owner's panel at /painel (HTTP basic auth). Unset hash: the panel answers 404.
+    # Make the hash with `halto-waitlist hash-password` (format scrypt:n:r:p:salt:hash).
+    panel_user: str = "halto"
+    panel_password_hash: SecretStr | None = None
+    # The public Caddy's access log for usehalto.com, mounted read-only.
+    access_log_dir: str = "/logs"
+    timezone: str = "America/Sao_Paulo"
 
 
 @lru_cache
