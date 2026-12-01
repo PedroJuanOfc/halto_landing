@@ -3,6 +3,7 @@
 halto-waitlist stats
 halto-waitlist export > list.csv
 halto-waitlist send-pending
+halto-waitlist resend someone@example.com   # the confirmation email again, to one sign-up
 """
 
 import argparse
@@ -88,8 +89,8 @@ async def send_pending() -> None:
     for row in rows:
         confirm = link(settings.public_url, secret, "confirm", row.id)
         leave = link(settings.public_url, secret, "unsubscribe", row.id)
-        subject, text = confirmation_message(row.locale, confirm, leave)
-        await mailer.send(row.email, subject, text, leave)
+        message = confirmation_message(row.locale, confirm, leave, settings.public_url)
+        await mailer.send(row.email, message, leave)
         async with engine.begin() as conn:
             await conn.execute(
                 update(signups).where(signups.c.id == row.id).values(confirmation_sent_at=now())
@@ -100,9 +101,42 @@ async def send_pending() -> None:
     await engine.dispose()
 
 
+async def resend(email: str) -> None:
+    settings = get_settings()
+    if not settings.resend_api_key:
+        print("RESEND_API_KEY isn't set; nothing to send with.", file=sys.stderr)
+        raise SystemExit(1)
+    engine = make_engine(settings.database_url.get_secret_value())
+    async with engine.connect() as conn:
+        row = (
+            await conn.execute(
+                select(signups.c.id, signups.c.email, signups.c.locale).where(
+                    signups.c.email == email.strip().lower()
+                )
+            )
+        ).one_or_none()
+    await engine.dispose()
+    if row is None:
+        print("Not on the list.", file=sys.stderr)
+        raise SystemExit(1)
+    secret = settings.waitlist_secret.get_secret_value()
+    confirm = link(settings.public_url, secret, "confirm", row.id)
+    leave = link(settings.public_url, secret, "unsubscribe", row.id)
+    mailer = ResendMailer(settings.resend_api_key.get_secret_value(), settings.mail_from)
+    message = confirmation_message(row.locale, confirm, leave, settings.public_url)
+    await mailer.send(row.email, message, leave)
+    print("Sent.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="halto-waitlist")
-    parser.add_argument("command", choices=["stats", "export", "send-pending"])
+    parser.add_argument("command", choices=["stats", "export", "send-pending", "resend"])
+    parser.add_argument("email", nargs="?")
     args = parser.parse_args()
+    if args.command == "resend":
+        if not args.email:
+            parser.error("resend needs an email")
+        asyncio.run(resend(args.email))
+        return
     command = {"stats": stats, "export": export, "send-pending": send_pending}[args.command]
     asyncio.run(command())
