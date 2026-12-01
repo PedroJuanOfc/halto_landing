@@ -11,34 +11,51 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 export function startTaps(): void {
   const root = document.querySelector<HTMLElement>("[data-taps]");
   if (!root || reduced()) return;
-  const counter = root.querySelector<HTMLElement>("[data-count]")!;
+  const counter = root.querySelector<HTMLElement>("[data-count]");
   const steps = Array.from(root.querySelectorAll<HTMLElement>("[data-step]"));
   const typingDots = steps.flatMap((s) => Array.from(s.querySelectorAll<HTMLElement>(".dots i")));
   const talking = root.querySelector<HTMLElement>(".talking")!;
-  const talkingCount = talking.querySelector<HTMLElement>(".count span")!;
+  const talkingCount = talking.querySelector<HTMLElement>(".count span");
+  const keys = new Map(
+    Array.from(root.querySelectorAll<HTMLElement>("[data-key]")).map((k) => [k.dataset.key ?? "", k]),
+  );
+  const waveBars = root.querySelectorAll<HTMLElement>("[data-voice-wave] i");
+  // Which key each tap presses: typing "6 0" and "1 0"; the other taps hit the screen.
+  const keyFor: Record<number, string[]> = { 3: ["6", "0"], 5: ["1", "0"] };
 
   gsap.set(steps, { opacity: 0.35 });
   gsap.set(typingDots, { scale: 0.4, opacity: 0.3 });
-  gsap.set(talkingCount, { opacity: 0, scale: 0.6 });
-  counter.textContent = "0";
+  if (talkingCount) gsap.set(talkingCount, { opacity: 0, scale: 0.6 });
+  if (counter) counter.textContent = "0";
 
   const tl = gsap.timeline({
     paused: true,
     defaults: { ease: "power2.out" },
   });
   let n = 0;
-  steps.forEach((step) => {
+  gsap.set(waveBars, { scaleY: 0.08 });
+  steps.forEach((step, si) => {
     const dots = step.querySelectorAll<HTMLElement>(".dots i");
     tl.to(step, { opacity: 1, duration: 0.2 });
-    dots.forEach((dot) => {
+    dots.forEach((dot, di) => {
+      const key = keys.get(keyFor[si]?.[di] ?? "");
       tl.to(dot, { scale: 1, opacity: 1, duration: 0.14, ease: "back.out(3)" }).call(() => {
         n += 1;
-        counter.textContent = String(n);
+        if (counter) counter.textContent = String(n);
+        if (key) {
+          key.classList.add("hit");
+          gsap.delayedCall(0.18, () => key.classList.remove("hit"));
+        }
       });
       tl.to({}, { duration: 0.08 });
     });
   });
-  tl.to(talkingCount, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 0.3);
+  if (talkingCount) tl.to(talkingCount, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 0.3);
+  tl.to(
+    waveBars,
+    { scaleY: (i, el) => Number(getComputedStyle(el).getPropertyValue("--h")) || 0.5, duration: 0.5, ease: "expo.out", stagger: 0.035 },
+    0.4,
+  );
 
   ScrollTrigger.create({
     trigger: root,

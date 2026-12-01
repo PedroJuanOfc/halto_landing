@@ -29,8 +29,8 @@ const pt = {
   nav: { story: "Bastidores", join: "Entrar na lista", skip: "Pular para o conteúdo", home: "Halto, início" },
   hero: {
     title: ["Segura,", "fala,", "pronto."],
-    lede: "Registre cada série do treino falando. Você segura o botão, diz o exercício, a carga e as repetições, e o Halto anota.",
-    note: "iPhone primeiro, Android depois. Quem entra na lista ganha 1 mês grátis.",
+    lede: "Registre cada série do treino falando. Você segura o botão, diz a carga e as repetições, e o Halto anota.",
+    note: "Para iPhone e Android. Quem entra na lista ganha 1 mês grátis.",
     hold: "Segure para registrar",
     listening: "Ouvindo…",
     workout: "Treino A",
@@ -38,6 +38,9 @@ const pt = {
     today: "Hoje",
     rest: "descanso",
     undo: "Desfazer",
+    tryIt: "Falar outra série",
+    demoNote: "Demonstração com dados ilustrativos",
+    chips: { set: "60 kg × 10", record: "+2,5 kg recorde", reps: "8–12 reps", plate: "20" },
     scheme: "4 séries · 8–12 reps",
     perSide: "de cada lado",
     bar: "barra de 20 kg",
@@ -85,7 +88,7 @@ const pt = {
     typingTaps: [1, 1, 1, 2, 1, 2, 1],
     talkingSteps: ["Segurar o botão e falar"],
     tapsUnit: (n: number): string => (n === 1 ? "toque" : "toques"),
-    body: "Registrar 60 kg × 10 digitando leva uns nove toques, com a mão suada e o descanso correndo. Falando, é um toque e o tempo de dizer a frase. Se faltar alguma coisa, a série fica como rascunho para você completar.",
+    body: "Digitando, cada série vira uma sequência de toques, com a mão suada e o descanso correndo. Falando, você segura um botão e diz a série. Se faltar alguma coisa, ela fica como rascunho para você completar.",
   },
   equipment: {
     title: "O app desenha o que você levantou.",
@@ -110,7 +113,7 @@ const pt = {
     voiceNumber: "24 de 24",
     voiceTitle: "no teste cego de voz.",
     voiceBody:
-      "Gravamos 80 frases de verdade: com música alta, ofegante, em quilos e em libras, até em inglês. 56 serviram para ajustar o Halto e 24 ficaram guardadas para a prova final, frases que ele nunca tinha ouvido. Acertou todas. Contando as 80, foram 78.",
+      "Gravamos 80 frases de verdade, com casos como música alta, fôlego curto, libras e inglês. 56 serviram para ajustar o Halto e 24 ficaram guardadas para a prova final, frases que ele nunca tinha ouvido. Acertou todas. Contando as 80, foram 78.",
   },
   routines: {
     title: "Não sabe o que treinar hoje?",
@@ -125,16 +128,9 @@ const pt = {
       { name: "Em casa com halteres", summary: "Só um par de halteres e o chão.", days: 3 },
     ],
   },
-  pricing: {
-    title: "Quanto custa.",
-    monthly: { price: "R$ 19,90", period: "por mês" },
-    yearly: { price: "R$ 149,90", period: "por ano", note: "dá R$ 12,49 por mês" },
-    trial: "Os primeiros 14 dias são grátis em qualquer plano.",
-    founder: "Quem está na lista de espera ganha 1 mês grátis no lugar dos 14 dias.",
-  },
   waitlist: {
     title: "Entre na lista.",
-    body: "Te aviso por e-mail quando o Halto sair. Nada além disso.",
+    body: "Te aviso por e-mail quando o Halto sair, com o seu mês grátis. Nada além disso.",
     email: "Seu e-mail",
     emailPlaceholder: "voce@email.com",
     phone: "Seu celular",
@@ -154,11 +150,7 @@ const pt = {
     items: [
       {
         q: "Quando o Halto sai?",
-        a: "Primeiro no iPhone, assim que a Apple aprovar. Quem está na lista fica sabendo antes de todo mundo.",
-      },
-      {
-        q: "E no Android?",
-        a: "Está sendo feito. Marque Android na lista e eu te aviso quando sair.",
+        a: "Ainda não tem data. Ele vai sair para iPhone e Android, e quem está na lista fica sabendo antes.",
       },
       {
         q: "O que acontece com o meu áudio?",
@@ -166,11 +158,11 @@ const pt = {
       },
       {
         q: "Preciso falar de um jeito certo?",
-        a: "Não. Fale como falaria com o parceiro de treino: “supino, 60, 10” já basta. Dá para corrigir falando também.",
+        a: "Não. Fale do seu jeito, como falaria com o parceiro de treino. Se faltar alguma coisa, a série fica como rascunho para você completar.",
       },
       {
         q: "Funciona com a música alta da academia?",
-        a: "Sim. O teste de voz teve frases gravadas com música alta e sem fôlego, e o Halto acertou.",
+        a: "O teste de voz incluiu frases gravadas com música alta e com fôlego curto. Das 80 frases do teste, o Halto acertou 78.",
       },
     ],
   },
@@ -178,8 +170,6 @@ const pt = {
     tagline: "Treino registrado na voz.",
     story: "Bastidores",
     privacy: "Privacidade",
-    terms: "Termos",
-    support: "Suporte",
     langSwitch: { label: "English", href: "/en/" },
   },
 };
@@ -200,8 +190,8 @@ const en: Content = {
   hero: {
     ...pt.hero,
     title: ["Hold,", "talk,", "done."],
-    lede: "Log every set of your workout by talking. Hold the button, say the exercise, the weight and the reps, and Halto writes it down.",
-    note: "iPhone first, Android next. Join the waitlist and get a free month.",
+    lede: "Log every set of your workout by talking. Hold the button, say the weight and the reps, and Halto writes it down.",
+    note: "For iPhone and Android. Join the waitlist and get a free month.",
     hold: "Hold to log",
     listening: "Listening…",
     workout: "Workout A",
@@ -209,6 +199,9 @@ const en: Content = {
     today: "Today",
     rest: "rest",
     undo: "Undo",
+    tryIt: "Say another set",
+    demoNote: "Demo with illustrative data",
+    chips: { set: "60 kg × 10", record: "+2.5 kg record", reps: "8–12 reps", plate: "20" },
     scheme: "4 sets · 8–12 reps",
     perSide: "per side",
     bar: "20 kg bar",
@@ -256,7 +249,7 @@ const en: Content = {
     ],
     talkingSteps: ["Hold the button and talk"],
     tapsUnit: (n: number) => (n === 1 ? "tap" : "taps"),
-    body: "Logging 60 kg × 10 by typing takes about nine taps, with sweaty hands and the rest timer running. Talking, it's one tap and the time it takes to say it. If something's missing, the set waits as a draft for you to finish.",
+    body: "Typing, every set becomes a string of taps, with sweaty hands and the rest timer running. Talking, you hold a button and say the set. If something's missing, it waits as a draft for you to finish.",
   },
   equipment: {
     ...pt.equipment,
@@ -283,7 +276,7 @@ const en: Content = {
     voiceNumber: "24 of 24",
     voiceTitle: "in the blind voice test.",
     voiceBody:
-      "We recorded 80 real sentences: with loud music, out of breath, in kilos and in pounds, in Portuguese and in English. 56 were used to tune Halto and 24 were kept for the final test, sentences it had never heard. It got every one. Counting all 80, it got 78.",
+      "We recorded 80 real sentences, with cases like loud music, short breath, pounds and English. 56 were used to tune Halto and 24 were kept for the final test, sentences it had never heard. It got every one. Counting all 80, it got 78.",
   },
   routines: {
     ...pt.routines,
@@ -299,16 +292,9 @@ const en: Content = {
       { name: "Home with dumbbells", summary: "Just a pair of dumbbells and the floor.", days: 3 },
     ],
   },
-  pricing: {
-    title: "What it costs.",
-    monthly: { price: "R$ 19.90", period: "a month" },
-    yearly: { price: "R$ 149.90", period: "a year", note: "R$ 12.49 a month" },
-    trial: "The first 14 days are free on either plan.",
-    founder: "People on the waitlist get a free month instead of 14 days.",
-  },
   waitlist: {
     title: "Join the waitlist.",
-    body: "I'll email you when Halto comes out. Nothing else.",
+    body: "I'll email you when Halto comes out, with your free month. Nothing else.",
     email: "Your email",
     emailPlaceholder: "you@email.com",
     phone: "Your phone",
@@ -326,22 +312,18 @@ const en: Content = {
   faq: {
     title: "Questions",
     items: [
-      { q: "When does Halto come out?", a: "On iPhone first, as soon as Apple approves it. People on the waitlist hear before anyone else." },
-      { q: "What about Android?", a: "It's being built. Pick Android on the waitlist and I'll let you know when it's out." },
+      { q: "When does Halto come out?", a: "There's no date yet. It will come out for iPhone and Android, and people on the waitlist hear first." },
       { q: "What happens to my audio?", a: "It's transcribed and thrown away right away; Halto keeps no recordings. What stays is the text of what you said and the set, and you can export or delete all of it in the app." },
-      { q: "Do I have to say it a certain way?", a: "No. Say it like you'd tell your training partner: “bench, 60, 10” is enough. You can fix a set by talking, too." },
-      { q: "Does it work with loud gym music?", a: "Yes. The voice test had sentences recorded with loud music and out of breath, and Halto got them right." },
+      { q: "Do I have to say it a certain way?", a: "No. Say it your way, like you'd tell your training partner. If something's missing, the set waits as a draft for you to finish." },
+      { q: "Does it work with loud gym music?", a: "The voice test included sentences recorded with loud music and short of breath. Of the test's 80 sentences, Halto got 78 right." },
     ],
   },
   footer: {
     tagline: "Workouts logged by voice.",
     story: "Behind the build",
     privacy: "Privacy",
-    terms: "Terms",
-    support: "Support",
     langSwitch: { label: "Português", href: "/" },
   },
 };
 
 export const content: Record<Lang, Content> = { pt, en };
-export const CONTACT = "oi@usehalto.com";

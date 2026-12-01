@@ -29,7 +29,8 @@ for (const form of document.querySelectorAll<HTMLFormElement>("form[data-waitlis
         body: JSON.stringify({
           email,
           platform: data.get("platform") ?? null,
-          has_trainer: data.get("has_trainer") === "true" ? true : data.has("platform") ? false : null,
+          // The hero form doesn't ask; the full form's unchecked box means "no".
+          has_trainer: form.querySelector("[name=has_trainer]") ? data.get("has_trainer") === "true" : null,
           locale: data.get("locale"),
           source: data.get("source"),
           utm_source: params.get("utm_source"),

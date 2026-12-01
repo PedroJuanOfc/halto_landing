@@ -224,3 +224,159 @@ p {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ------------------------------------------------------------------------------------------
+   Premium layer: light, depth and motion. Light sources are lime and teal at low opacity, the
+   colors of the app's plates; surfaces stack with hairline borders and a top highlight.
+   ------------------------------------------------------------------------------------------ */
+:root {
+  --hairline: rgb(251 245 233 / 0.08);
+  --hairline-strong: rgb(251 245 233 / 0.14);
+  --glow-lime: rgb(204 252 79 / 0.16);
+  --glow-teal: rgb(51 166 160 / 0.14);
+  --shadow-1: 0 1px 0 rgb(251 245 233 / 0.06) inset, 0 10px 30px -18px rgb(0 0 0 / 0.6);
+  --shadow-2: 0 1px 0 rgb(251 245 233 / 0.08) inset, 0 30px 60px -30px rgb(0 0 0 / 0.75);
+  --ease-weight: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A raised surface: gradient from lit top edge to ground, hairline border, soft shadow. */
+.surface {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgb(251 245 233 / 0.035), transparent 40%),
+    var(--raised);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-1);
+  transition:
+    transform 400ms var(--ease-weight),
+    box-shadow 400ms var(--ease-weight),
+    border-color 400ms var(--ease-weight);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .surface.lift:hover {
+    transform: translateY(-4px);
+    border-color: var(--hairline-strong);
+    box-shadow: var(--shadow-2);
+  }
+}
+
+/* A light source behind something: a soft radial glow, never a visible blob. */
+.glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(40px);
+  background: radial-gradient(closest-side, var(--glow-lime), transparent);
+}
+
+/* Buttons: lift and light on hover, press on tap, a sheen across the primary one. */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 220ms var(--ease-weight),
+    background-color 220ms var(--ease-weight),
+    box-shadow 220ms var(--ease-weight),
+    color 220ms var(--ease-weight);
+}
+
+.btn-primary {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.35) inset,
+    0 8px 24px -10px rgb(204 252 79 / 0.55);
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:hover {
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.4) inset,
+      0 14px 32px -10px rgb(204 252 79 / 0.7);
+  }
+
+  .btn-primary:hover::after {
+    transform: translateX(120%);
+    transition: transform 700ms var(--ease-weight);
+  }
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 90ms;
+}
+
+.btn[disabled] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+/* Text links: an underline that draws in from the left. */
+.link {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1.5px;
+  transition:
+    background-size 300ms var(--ease-weight),
+    color 200ms var(--ease-weight);
+}
+
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1.5px;
+}
+
+/* Reveal on scroll. Hidden only when the script will run (html.js) and motion is allowed;
+   the script removes the attribute's effect as each element comes in, once. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  html.js [data-reveal="fade"] {
+    transform: none;
+  }
+
+  html.js [data-reveal="scale"] {
+    transform: translateY(16px) scale(0.97);
+  }
+
+  html.js [data-split] {
+    visibility: hidden;
+  }
+}
+
+/* Heading lines rise out of a mask. */
+.split-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Section edges blend instead of cutting from one green to the other. */
+.fade-top {
+  position: relative;
+}
+
+.fade-top::before {
+  content: "";
+  position: absolute;
+  inset: -120px 0 auto;
+  height: 120px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--section-bg, var(--forest)));
+}

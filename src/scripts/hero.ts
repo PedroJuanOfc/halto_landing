@@ -12,8 +12,9 @@ import type { Utterance } from "../lib/content";
 type Config = { utterances: Utterance[]; locale: string; perSide: string; bar: string; hold: string };
 
 export function startHero(): void {
-  const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
-  if (!stage) return;
+  const found = document.querySelector<HTMLElement>("[data-hero-stage]");
+  if (!found) return;
+  const stage: HTMLElement = found;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.dataset.ready = "true";
     return;
@@ -38,6 +39,10 @@ export function startHero(): void {
   const rest = q<HTMLElement>("[data-rest]");
   const restTime = q<HTMLElement>("[data-rest-time]");
   const restArc = q<SVGCircleElement>("[data-rest-arc]");
+  const phone = q<HTMLElement>("[data-phone]");
+  const waveBars = Array.from(stage.querySelectorAll<HTMLElement>("[data-wave] i"));
+  const tryBtn = q<HTMLButtonElement>("[data-try]");
+  const hero = stage.closest("section") ?? stage;
 
   const fmt = (kg: number) => kgLabel(kg, cfg.locale);
   const caption = (kg: number) => {
@@ -54,6 +59,29 @@ export function startHero(): void {
   let restClock: gsap.core.Tween | null = null;
 
   const wait = (s: number) => new Promise<void>((r) => gsap.delayedCall(s, r));
+
+  // The visitor can ask for the next set: it cuts the pause between sets short, or queues
+  // up if a set is being said right now.
+  let skip: (() => void) | null = null;
+  let queued = false;
+  const pause = (s: number) =>
+    queued
+      ? ((queued = false), Promise.resolve())
+      : new Promise<void>((r) => {
+          const call = gsap.delayedCall(s, done);
+          function done() {
+            call.kill();
+            skip = null;
+            r();
+          }
+          skip = done;
+        });
+  const next = () => {
+    if (skip) skip();
+    else queued = true;
+  };
+  tryBtn.addEventListener("click", next);
+  mic.addEventListener("pointerdown", next);
   const whenVisible = () =>
     visible && !document.hidden ? Promise.resolve() : new Promise<void>((r) => (resume = r));
 
@@ -161,6 +189,16 @@ export function startHero(): void {
     stopRest();
     gsap.to(confirm, { opacity: 0, y: 6, duration: 0.2 });
     gsap.to(mic, { scale: 0.92, duration: 0.15, ease: "power2.out" });
+    stage.dataset.listening = "";
+    const waveTween = gsap.to(waveBars, {
+      scaleY: () => 0.25 + Math.random() * 0.75,
+      duration: 0.11,
+      ease: "sine.inOut",
+      repeat: -1,
+      yoyo: true,
+      repeatRefresh: true,
+      stagger: { each: 0.02, from: "center" },
+    });
     const ringTween = gsap.fromTo(
       ring,
       { opacity: 0.9, scale: 0.9 },
@@ -179,6 +217,8 @@ export function startHero(): void {
 
     // Let go.
     ringTween.kill();
+    waveTween.kill();
+    delete stage.dataset.listening;
     gsap.to(ring, { opacity: 0, duration: 0.2 });
     gsap.to(mic, { scale: 1, duration: 0.3, ease: "back.out(2)" });
     await wait(0.25);
@@ -250,7 +290,7 @@ export function startHero(): void {
       fly.to(toast, { y: -30, opacity: 0, duration: 0.3, ease: "power2.in" }, 2.6);
     }
     await fly;
-    await wait(u.record ? 0.6 : 1.5);
+    await pause(u.record ? 0.6 : 1.5);
   }
 
   async function loop() {
@@ -286,5 +326,67 @@ export function startHero(): void {
     }
   });
 
-  gsap.delayedCall(0.8, () => void loop());
+  intro().then(() => void loop());
+  float();
+  tilt();
+
+  /** Title lines rise, the copy follows, the phone settles in from below with its light. */
+  function intro(): Promise<void> {
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+    tl.to(hero.querySelectorAll("[data-intro-line]"), { y: 0, duration: 1.2, stagger: 0.1 }, 0.1);
+    tl.to(hero.querySelectorAll("[data-intro]"), { opacity: 1, duration: 1, stagger: 0.08 }, 0.45);
+    tl.fromTo(hero.querySelectorAll("[data-intro]"), { y: 16 }, { y: 0, duration: 1, stagger: 0.08 }, 0.45);
+    tl.fromTo(
+      phone,
+      { opacity: 0, y: 90, rotateX: 18, rotateZ: -2 },
+      { opacity: 1, y: 0, rotateX: 0, rotateZ: 0, duration: 1.6 },
+      0.3,
+    );
+    tl.to(stage.querySelectorAll(".glow"), { opacity: 1, duration: 2, ease: "power2.out" }, 0.6);
+    tl.fromTo(
+      stage.querySelectorAll(".chips > *"),
+      { opacity: 0, scale: 0.8 },
+      { opacity: 1, scale: 1, duration: 0.9, stagger: 0.12, ease: "back.out(1.7)" },
+      1.1,
+    );
+    return new Promise((r) => tl.call(r, [], 1.2));
+  }
+
+  /** The chips drift slowly, each at its own pace. */
+  function float() {
+    stage.querySelectorAll<HTMLElement>("[data-float]").forEach((el, i) => {
+      gsap.to(el, {
+        y: i % 2 ? 10 : -10,
+        duration: 2.6 + i * 0.5,
+        ease: "sine.inOut",
+        repeat: -1,
+        yoyo: true,
+        delay: i * 0.3,
+      });
+    });
+  }
+
+  /** With a mouse, the phone and the chips lean toward the pointer, at different depths. */
+  function tilt() {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const rx = gsap.quickTo(phone, "rotateX", { duration: 0.8, ease: "power3.out" });
+    const ry = gsap.quickTo(phone, "rotateY", { duration: 0.8, ease: "power3.out" });
+    const layers = Array.from(stage.querySelectorAll<HTMLElement>("[data-float]")).map((el) => ({
+      depth: Number(el.dataset.float),
+      x: gsap.quickTo(el, "x", { duration: 1, ease: "power3.out" }),
+    }));
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      ry(nx * 10);
+      rx(-ny * 8);
+      layers.forEach((l) => l.x(nx * 24 * l.depth));
+    });
+    hero.addEventListener("pointerleave", () => {
+      rx(0);
+      ry(0);
+      layers.forEach((l) => l.x(0));
+    });
+  }
 }

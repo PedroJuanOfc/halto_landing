@@ -16,15 +16,11 @@ const app = {
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   name: "Halto",
-  operatingSystem: "iOS",
+  operatingSystem: "iOS, Android",
   applicationCategory: "HealthApplication",
   inLanguage: ["pt-BR", "en"],
   description: t.meta.description,
   url: new URL(t.path, Astro.site).toString(),
-  offers: [
-    { "@type": "Offer", price: "19.90", priceCurrency: "BRL", description: t.pricing.monthly.period },
-    { "@type": "Offer", price: "149.90", priceCurrency: "BRL", description: t.pricing.yearly.period },
-  ],
 };
 ---
 

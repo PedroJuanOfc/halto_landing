@@ -14,14 +14,14 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
 <section class="section proof" aria-labelledby="proof-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="proof-title" class="h2">{p.title}</h2>
-      <p class="lede soft">{p.body}</p>
+      <h2 id="proof-title" class="h2" data-split>{p.title}</h2>
+      <p class="lede soft" data-reveal>{p.body}</p>
     </div>
     <ul class="shots" role="list" data-shots>
       {
-        screens.map((s) => (
-          <li class="shot">
-            <figure>
+        screens.map((s, i) => (
+          <li class="shot" data-reveal="scale">
+            <figure data-parallax={[18, 46, 28, 56][i]}>
               <div class="frame">
                 <img src={s.src} alt="" width="603" height="1311" loading="lazy" decoding="async" />
               </div>
@@ -42,14 +42,37 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
     </div>
 
     <div class="voice">
-      <p class="display voice-number">{p.voiceNumber}</p>
-      <div class="voice-copy">
+      <p class="display voice-number" data-reveal>
+        <span data-countup="24">24</span>{p.voiceNumber.replace(/^24/, "")}
+      </p>
+      <div class="voice-copy" data-reveal>
         <p class="display voice-title">{p.voiceTitle}</p>
         <p class="soft">{p.voiceBody}</p>
+      </div>
+      <div class="ticks" aria-hidden="true" data-ticks>
+        {Array.from({ length: 24 }, () => <i />)}
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  // The 24 bars light up one after another when they come in (all lit with reduced motion).
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+  const ticks = Array.from(document.querySelectorAll<HTMLElement>("[data-ticks] i"));
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    ticks.forEach((t) => t.classList.add("on"));
+  } else {
+    ScrollTrigger.create({
+      trigger: "[data-ticks]",
+      start: "top 90%",
+      once: true,
+      onEnter: () => ticks.forEach((t, i) => gsap.delayedCall(0.2 + i * 0.06, () => t.classList.add("on"))),
+    });
+  }
+</script>
 
 <script>
   // Phones: the screens scroll sideways. The dots say where you are (and jump), and the row
@@ -123,7 +146,12 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
     border-radius: clamp(22px, 3vw, 40px);
     background: #050605;
     padding: clamp(5px, 0.6vw, 8px);
-    box-shadow: 0 0 0 1.5px #2b302c;
+    box-shadow:
+      0 0 0 1.5px #2b302c,
+      0 40px 80px -40px rgb(0 0 0 / 0.8);
+    transition:
+      transform 500ms var(--ease-weight),
+      box-shadow 500ms var(--ease-weight);
     aspect-ratio: 603 / 1311;
     overflow: hidden;
   }
@@ -134,6 +162,16 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
     object-fit: cover;
     border-radius: clamp(17px, 2.4vw, 32px);
     background: var(--raised);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    figure:hover .frame {
+      transform: translateY(-6px) rotate(-0.6deg);
+      box-shadow:
+        0 0 0 1.5px #3a423c,
+        0 50px 90px -40px rgb(0 0 0 / 0.85),
+        0 20px 50px -30px rgb(204 252 79 / 0.25);
+    }
   }
 
   figcaption {
@@ -197,6 +235,27 @@ const screens = p.screens.map((s) => ({ ...s, src: `/screens/${s.file}.webp` }))
     font-size: clamp(6rem, 17vw, 15rem);
     color: var(--lime);
     white-space: nowrap;
+    text-shadow: 0 0 60px rgb(204 252 79 / 0.25);
+  }
+
+  /* 24 sentences it had never heard, one bar each; they light up in turn. */
+  .ticks {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: clamp(3px, 0.6vw, 8px);
+    height: 44px;
+  }
+
+  .ticks i {
+    border-radius: 4px;
+    background: var(--raised-high);
+  }
+
+  :global(html:not(.js)) .ticks i,
+  .ticks :global(i.on) {
+    background: var(--lime);
+    box-shadow: 0 0 16px rgb(204 252 79 / 0.35);
   }
 
   .voice-copy {
