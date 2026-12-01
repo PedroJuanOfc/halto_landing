@@ -25,13 +25,14 @@ const draw = (kind: string, total: number) => {
 <section class="section equipment" aria-labelledby="equip-title" data-equipment>
   <div class="wrap layout">
     <div class="copy">
-      <h2 id="equip-title" class="h2">{e.title}</h2>
-      <p class="lede soft">{e.body}</p>
+      <h2 id="equip-title" class="h2" data-split>{e.title}</h2>
+      <p class="lede soft" data-reveal>{e.body}</p>
     </div>
     <ol class="stages" role="list">
       {
         e.stages.map((s, i) => (
-          <li class="stage" data-stage={i} data-kind={s.kind}>
+          <li class="stage surface lift" data-stage={i} data-kind={s.kind}>
+            <div class="stage-glow" aria-hidden="true" />
             <div class="art" set:html={draw(s.kind, s.total)} />
             <p class="readout">
               <span class="display value">
@@ -54,7 +55,13 @@ const draw = (kind: string, total: number) => {
 
 <style>
   .equipment {
-    background: var(--forest);
+    background: linear-gradient(
+      to bottom,
+      var(--ground),
+      var(--forest) 180px,
+      var(--forest) calc(100% - 180px),
+      var(--ground)
+    );
   }
 
   .layout {
@@ -82,11 +89,29 @@ const draw = (kind: string, total: number) => {
   }
 
   .stage {
-    background: var(--ground);
+    background:
+      linear-gradient(180deg, rgb(251 245 233 / 0.03), transparent 45%),
+      var(--ground);
     border-radius: var(--r-hero);
     padding: clamp(24px, 4vw, 48px);
     display: grid;
     gap: 10px;
+    overflow: hidden;
+  }
+
+  /* A spotlight on the drawing, like a gym floor light. */
+  .stage-glow {
+    position: absolute;
+    inset: -20% 10% auto;
+    height: 70%;
+    background: radial-gradient(closest-side, rgb(204 252 79 / 0.1), transparent);
+    pointer-events: none;
+  }
+
+  .art,
+  .readout,
+  .caption {
+    position: relative;
   }
 
   .art {
