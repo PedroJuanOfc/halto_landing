@@ -1,0 +1,54 @@
+<!-- The waitlist confirmation email. Placeholders: string.Template ($$name), filled and
+     escaped by mail.confirmation_message. Colors are the app's (Theme.swift). -->
+<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>${subject}</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; supported-color-schemes: dark; }
+  body { margin: 0; padding: 0; background: #03301A; }
+  a { color: #CCFC4F; }
+  @media (max-width: 600px) {
+    .card { padding: 28px 22px !important; }
+    .title { font-size: 40px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#03301A;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#03301A;">
+<tr><td align="center" style="padding:32px 16px 40px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+    <tr><td style="padding:0 4px 24px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="vertical-align:middle;"><img src="${assets}/email/logo.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:11px;"></td>
+        <td style="vertical-align:middle;padding-left:12px;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:26px;font-weight:900;font-stretch:62%;color:#FBF5E9;letter-spacing:-0.01em;">Halto</td>
+      </tr></table>
+    </td></tr>
+    <tr><td class="card" style="background:#0A4227;border-radius:24px;padding:40px 40px 36px;border:1px solid #135233;">
+      <p class="title" style="margin:0 0 16px;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:48px;line-height:0.95;font-weight:900;font-stretch:62%;color:#FBF5E9;">${title}</p>
+      <p style="margin:0 0 28px;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#FBF5E9;">${lead}</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="border-radius:14px;background:#CCFC4F;">
+          <a href="${confirm}" style="display:inline-block;padding:16px 28px;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#03301A;text-decoration:none;border-radius:14px;">${button}</a>
+        </td>
+      </tr></table>
+      <p style="margin:28px 0 28px;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#A9BFA9;">${promise}</p>
+      <img src="${assets}/email/barra.png" width="478" alt="" style="display:block;width:100%;max-width:478px;height:auto;border:0;border-radius:14px;">
+      <p style="margin:28px 0 6px;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#A9BFA9;">${fallback}</p>
+      <p style="margin:0;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;word-break:break-all;"><a href="${confirm}" style="color:#CCFC4F;">${confirm}</a></p>
+    </td></tr>
+    <tr><td style="padding:24px 8px 0;font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#A9BFA9;">
+      ${why} <a href="${leave}" style="color:#FBF5E9;">${leave_label}</a>.<br><br>
+      Halto · <a href="https://usehalto.com" style="color:#A9BFA9;">usehalto.com</a> · <a href="https://www.instagram.com/usehalto/" style="color:#A9BFA9;">Instagram @usehalto</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

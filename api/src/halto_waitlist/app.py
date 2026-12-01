@@ -105,9 +105,9 @@ def create_app(
     async def send_confirmation(signup_id: int, email: str, locale: str) -> None:
         confirm = link(settings.public_url, secret, "confirm", signup_id)
         leave = link(settings.public_url, secret, "unsubscribe", signup_id)
-        subject, text = confirmation_message(locale, confirm, leave)
+        message = confirmation_message(locale, confirm, leave, settings.public_url)
         try:
-            await mailer.send(email, subject, text, leave)
+            await mailer.send(email, message, leave)
         except Exception:
             log.exception("Confirmation email for sign-up %s failed", signup_id)
             return
