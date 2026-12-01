@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from halto_waitlist.app import create_app
 from halto_waitlist.config import Settings
 from halto_waitlist.db import create_tables, metadata, now, signups
-from halto_waitlist.mail import NullMailer, link, sign
+from halto_waitlist.mail import Message, NullMailer, confirmation_message, link, sign
 
 ADMIN_URL = os.environ.get(
     "TEST_ADMIN_DATABASE_URL", "postgresql+asyncpg://formwise:formwise@127.0.0.1:5433/postgres"
@@ -24,8 +24,8 @@ SECRET = "test-secret"
 class SpyMailer(NullMailer):
     enabled = True
 
-    async def send(self, to: str, subject: str, text: str, unsubscribe_url: str) -> None:
-        self.sent.append((to, subject, text))
+    async def send(self, to: str, message: Message, unsubscribe_url: str) -> None:
+        self.sent.append((to, message))
 
 
 @pytest.fixture(autouse=True)
@@ -96,10 +96,12 @@ async def test_sign_up_stores_and_sends_confirmation(client, engine, mailer):
     assert row.has_trainer is True
     assert row.consent_version
     assert row.confirmed_at is None
-    [(to, subject, body)] = mailer.sent
+    [(to, message)] = mailer.sent
     assert to == "pedro@example.com"
-    assert "Confirme" in subject
-    assert f"/api/waitlist/confirm?id={row.id}&t={sign(SECRET, 'confirm', row.id)}" in body
+    assert "Confirme" in message.subject
+    url = f"/api/waitlist/confirm?id={row.id}&t={sign(SECRET, 'confirm', row.id)}"
+    assert url in message.text
+    assert url.replace("&", "&amp;") in message.html
     [row] = await rows(engine)
     assert row.confirmation_sent_at is not None
 
@@ -223,3 +225,14 @@ async def test_region_tagged_locale_is_accepted(client, engine):
     assert r.status_code == 202
     locales = {row.email: row.locale for row in await rows(engine)}
     assert locales == {"h@example.com": "pt", "i@example.com": "en"}
+
+
+def test_confirmation_email_in_english_escapes_links():
+    message = confirmation_message(
+        "en", "https://x.test/confirm?id=1&t=a", "https://x.test/unsub?id=1&t=b", "https://x.test"
+    )
+    assert message.subject.startswith("Confirm")
+    assert 'href="https://x.test/confirm?id=1&amp;t=a"' in message.html
+    assert "https://x.test/email/logo.png" in message.html
+    assert "Leave the list" in message.html
+    assert "https://x.test/unsub?id=1&t=b" in message.text
