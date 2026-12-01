@@ -74,9 +74,6 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-ACCEPTED = {"ok": True}
-
-
 def create_app(
     settings: Settings | None = None,
     engine: AsyncEngine | None = None,
@@ -89,6 +86,9 @@ def create_app(
         mailer = ResendMailer(key.get_secret_value(), settings.mail_from) if key else NullMailer()
     secret = settings.waitlist_secret.get_secret_value()
     limiter = RateLimiter(settings.rate_limit_per_hour)
+    # Same body for every address; it only says whether a confirmation email goes out at all,
+    # so the page doesn't tell people to check an inbox when nothing is sent.
+    accepted = {"ok": True, "confirm_email": mailer.enabled}
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -123,7 +123,7 @@ def create_app(
         email = body.email.strip().lower()
         if body.website or not EMAIL.match(email):
             # Bots get the same answer as people; a typo is caught by the page first.
-            return ACCEPTED if body.website else JSONResponse({"ok": False}, status_code=422)
+            return accepted if body.website else JSONResponse({"ok": False}, status_code=422)
 
         values = {
             "email": email,
@@ -159,7 +159,7 @@ def create_app(
         )
         if mailer.enabled and row.confirmed_at is None and not recently_sent:
             tasks.add_task(send_confirmation, row.id, email, row.locale)
-        return ACCEPTED
+        return accepted
 
     def landing(locale: str, page: str) -> str:
         prefix = "/en" if locale == "en" else ""
