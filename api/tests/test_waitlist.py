@@ -212,3 +212,13 @@ async def test_confirmation_is_sent_again_after_an_hour(client, engine, mailer):
         await conn.execute(update(signups).values(confirmation_sent_at=now() - timedelta(hours=2)))
     await client.post("/api/waitlist", json={"email": "g@example.com"})
     assert len(mailer.sent) == 2
+
+
+async def test_region_tagged_locale_is_accepted(client, engine):
+    # The site once sent "pt-BR", and the API answered 422 to every sign-up from the page.
+    r = await client.post("/api/waitlist", json={"email": "h@example.com", "locale": "pt-BR"})
+    assert r.status_code == 202
+    r = await client.post("/api/waitlist", json={"email": "i@example.com", "locale": "en-US"})
+    assert r.status_code == 202
+    locales = {row.email: row.locale for row in await rows(engine)}
+    assert locales == {"h@example.com": "pt", "i@example.com": "en"}
